@@ -1,0 +1,17 @@
+name: Translation · Übersetzung
+description: Correct a label or improve calendar wording.
+title: "[Translation] "
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language and screen · Sprache und Ansicht
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Current and suggested wording · Bisheriger Text und Vorschlag
+      description: Remove personal details and real calendar links.
+    validations:
+      required: true

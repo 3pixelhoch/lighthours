@@ -1,0 +1,26 @@
+name: Bug report · Fehler melden
+description: Help us reproduce a planner or calendar problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use a sample city and remove subscription links, tokens, addresses and personal details.
+        Öffentlich sichtbar. Bitte verwende einen Beispielort und entferne Abo-Links, Tokens, Adressen und persönliche Daten.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · Schritte zum Nachstellen
+      placeholder: Bremen, Europe/Berlin, 21 June, evening golden hour
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result · Erwartetes und tatsächliches Ergebnis
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device, browser, calendar app and version · Gerät, Browser, Kalender-App und Version

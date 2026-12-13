@@ -5,6 +5,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 [Deutsche Fassung](CHANGELOG.de.md)
 
+## [2.0.0](https://github.com/3pixelhoch/lighthours/compare/v1.2.0...v2.0.0) – 2026-12-13
+
+- Plan a week with focused morning and evening timelines, optional map and a radius up to 150 km.
+- Added Polish, Dutch and Japanese, browser language selection and an English interface fallback.
+- Share time cards and optional spots. Five guides are available in English and German.
+- Restored legacy Google path subscriptions when PHP omits PATH_INFO. Existing feeds retain their original calculation path.
+- Added separate [installation and upgrade packages](UPLOAD.md), CI and synthetic feed comparisons. The configuration is now an example file. Never pull directly into an existing installation.
+- The new planner omits the former email form. The legacy mail API still respects its configuration. New installations start with statistics off.
+
 ## [1.2.0] – 2026-08-07
 
 ### Subscribing

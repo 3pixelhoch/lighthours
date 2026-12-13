@@ -1,287 +1,52 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/img/readme-dunkel.png">
-  <img alt="lighthours – Goldene Stunde, direkt im Kalender" src="assets/img/readme-hell.png">
-</picture>
+# LightHours · Goldene und Blaue Stunde im Kalender
 
-[![Fassung](https://img.shields.io/badge/Fassung-1.0.0-C97B2C)](CHANGELOG.md)
-[![Lizenz](https://img.shields.io/badge/Lizenz-MIT-3C5A8F)](LICENSE)
-[![PHP](https://img.shields.io/badge/PHP-8.1%2B-777BB4)](https://www.php.net/)
+[**Planer öffnen**](https://lighthours.app/?lang=de#planner) · [English](README.md) · [Selbst betreiben](UPLOAD.md#deutsch) · [Versionen](https://github.com/3pixelhoch/lighthours/releases) · [Mitmachen](CONTRIBUTING.md)
 
-**[lighthours.app](https://lighthours.app)** · [English version](README.md)
+Wann musst du los, um das letzte warme Licht zu erwischen? Wähle einmal deinen Aufnahmeort und abonniere die passenden Lichtzeiten. LightHours trägt sie in **Apple Kalender, Google Kalender, Outlook** und andere Kalender mit iCalendar-Abo ein. Kostenlos und ohne LightHours-Konto.
 
-**Goldene und Blaue Stunde als Kalender-Abo – für jeden Ort der Welt.**
+[![LightHours im hellen Modus mit Landschaftsfoto und beispielhaftem Kalendertermin](docs/images/desktop-de.jpg)](https://lighthours.app/?lang=de)
 
-lighthours berechnet die täglichen Lichtzeiten für beliebige Koordinaten und liefert
-sie als abonnierbaren iCal-Kalender. Reines PHP und JavaScript, keine Datenbank,
-keine Abhängigkeiten, kein Composer. Hochladen und läuft.
+## Plane dein nächstes Shooting
 
----
+1. **Ort wählen.** Suche einen Ort oder lade bei Bedarf die Karte. Prüfe die Zeitzone. Der Umkreis bis 150 km zeigt, wie stark die Zeiten rund um deinen Standort abweichen können.
+2. **Licht auswählen.** Vergleiche Morgen und Abend für sieben Tage. Wähle Wochentage und Erinnerungen aus. Für die Goldene Stunde kannst du zusätzlich Zeit für den Aufbau einplanen.
+3. **Abonnieren.** Wenn der Zeitraum mitwandert, erhältst du bei jeder Aktualisierung neue Termine. Eine einmalig importierte ICS-Datei bleibt eine Momentaufnahme.
 
-## Installation
+[Bremen ausprobieren](https://lighthours.app/?lang=de&lat=53.0793&lon=8.8017&name=Bremen&tz=Europe%2FBerlin#planner) · [Apple Kalender](https://lighthours.app/guide.php?topic=apple-calendar&lang=de) · [Google Kalender](https://lighthours.app/guide.php?topic=google-calendar&lang=de) · [Outlook](https://lighthours.app/guide.php?topic=outlook&lang=de)
 
-1. Den kompletten Ordner per FTP in das Web-Verzeichnis hochladen
-   (`httpdocs`, `public_html`, `www` – je nach Hoster).
-2. In `lib/config.php` die Kontaktadresse eintragen:
+![Planer im Dunkelmodus mit den Lichtzeiten morgens und abends für Bremen](docs/images/planner-de.jpg)
 
-   ```php
-   const LH_USER_AGENT = 'lighthours/1.0 (+https://deine-domain.de; du@deine-domain.de)';
-   ```
+## Lichtzeiten teilen
 
-   Das ist keine Formalität: Nominatim, die kostenlose Ortssuche von OpenStreetMap,
-   sperrt Zugriffe ohne erreichbare Kontaktadresse.
-3. Fertig. Die Seite ist aufrufbar.
-4. `check.php` im Browser aufrufen – die Seite prüft die Installation und meldet,
-   was noch fehlt. Danach kann sie gelöscht werden.
+Schicke deinem Team die Uhrzeiten als Quadrat, Hochformat oder Story. Die genauen Koordinaten teilst du nur auf Wunsch. Behalte den Abo-Link für dich, denn er enthält Ort und Kalendereinstellungen.
 
-**Voraussetzung:** PHP 8.1 oder neuer. Erforderliche Erweiterungen (`mbstring`,
-`json`, `date`) sind überall vorhanden; für die Ortssuche wird `curl` genutzt, sonst
-`allow_url_fopen`.
+<p align="center">
+  <img src="docs/images/mobile-de.jpg" width="25%" alt="Mobile Tagesvorschau für Bremen im Dunkelmodus">
+  &nbsp;&nbsp;
+  <img src="docs/images/share-de.png" width="52%" alt="Exportierte Lichtkarte für Bremen mit Goldener und Blauer Stunde sowie Sonnenaufgang und Sonnenuntergang">
+</p>
 
-**Optional:** Ein beschreibbares Verzeichnis `cache/` beschleunigt die Ortssuche und
-entlastet OpenStreetMap. Es wird automatisch angelegt, sofern die Rechte es
-erlauben – fehlt es, arbeitet lighthours ohne Zwischenspeicher weiter.
+Planer und Termine gibt es auf Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Polnisch, Niederländisch und Japanisch. Die Oberfläche folgt der Spracheinstellung des Browsers. Fehlt eine passende Sprache, erscheint sie auf Englisch. Für die Termine kannst du eine eigene Sprache wählen.
 
-### Lokal ausprobieren
+## So entstehen die Zeiten
 
-```bash
-php -S localhost:8000
+PHP berechnet den Sonnenstand lokal. Die [Goldene Stunde](https://lighthours.app/guide.php?topic=golden-hour&lang=de) liegt zwischen −4° und +6°, die [Blaue Stunde](https://lighthours.app/guide.php?topic=blue-hour&lang=de) zwischen −6° und −4°. Im hohen Norden und Süden können Phasen ausfallen. Wolken, Berge und Gebäude beeinflussen das Licht vor Ort.
+
+## Selbst betreiben
+
+PHP ab 8.1 mit mbstring genügt. Du brauchst keine Datenbank. Starte die lokale Vorschau im frisch geklonten Projekt.
+
+```sh
+cp -n lib/config.example.php lib/config.php
+php -S 127.0.0.1:8080
 ```
 
----
+Öffne den [lokalen Planer](http://127.0.0.1:8080/?lang=de#planner). Die Ortssuche benötigt deine Kontaktdaten in `LH_USER_AGENT`. Für deinen Server gilt die [Anleitung für Installation und Upgrade](UPLOAD.md#deutsch). **Bei v1.2.0 das separate Upgrade-ZIP verwenden.** Konfiguration, Cache und Abo-Adressen bleiben erhalten.
 
-## Aufbau
+[API](docs/API.md) · [Aufbau](DESIGN.md) · [Änderungen](CHANGELOG.de.md) · [Tests und Übersetzungen](CONTRIBUTING.md)
 
-```
-index.php              Startseite und Generator
-calendar.php           Kalenderausgabe (ICS)
-check.php              Selbstprüfung nach dem Upload
-datenschutz.php        Datenschutzerklärung
-impressum.php          Impressum
-sitemap.php            Sitemap, erzeugt aus dem Sprachbestand
-robots.txt
-api/
-  times.php            Lichtzeiten als JSON
-  geocode.php          Ortssuche (Nominatim-Proxy)
-  deviation.php        Zeitabweichung im Radius
-  send.php             Kalenderlink per E-Mail (freiwillig)
-legal/
-  datenschutz-de|en    Rechtstexte (Deutsch maßgeblich)
-  impressum-de|en
-partials/
-  kopf.php             Dokumentkopf: Titel, Metaangaben, Suchmaschinen
-  footer.php           gemeinsamer Seitenfuß
-  rechtstext.php       Gerüst für die Rechtsseiten
-lib/
-  Sun.php              Sonnenstand (NOAA-Algorithmus)
-  LightPhases.php      Goldene und Blaue Stunde
-  Ics.php              iCalendar-Erzeugung mit VTIMEZONE
-  Timezone.php         Zeitzone aus Koordinaten
-  Geocoder.php         Ortssuche
-  Cache.php            Dateizwischenspeicher
-  Mailer.php           E-Mail-Versand (SMTP oder mail())
-  RateLimit.php        Missbrauchsbremse
-  I18n.php             Mehrsprachigkeit
-  config.php           Konfiguration
-lang/
-  de en it fr es       Übersetzungen
-assets/                Schriften, Bilder, CSS, JS, MapLibre
-  img/screens/         Bildschirmfotos für die Startseite (hell und dunkel)
-```
+## Mitmachen
 
-Die Module unter `lib/` kennen einander nur, wo es nötig ist, und lassen sich einzeln
-verwenden. Die Verzeichnisse `lib/`, `lang/` und `cache/` sind per `.htaccess` von
-außen gesperrt.
+[Melde einen Fehler oder eine bessere Übersetzung](https://github.com/3pixelhoch/lighthours/issues/new/choose) oder [spendiere mir einen Kaffee](https://www.buymeacoffee.com/3pixelhoch).
 
----
-
-## API
-
-Alle Endpunkte antworten mit JSON und erlauben Zugriffe von fremden Domains (CORS).
-
-### Lichtzeiten
-
-```
-GET api/times.php?lat=53.5511&lon=9.9937&days=3&tz=Europe/Berlin&lang=de
-```
-
-```json
-{
-  "lat": 53.5511, "lon": 9.9937, "timezone": "Europe/Berlin",
-  "days": [{
-    "date": "2026-08-01",
-    "phases": [{
-      "event": "blue_morning",
-      "label": "Blaue Stunde (Morgen)",
-      "start": "2026-08-01T04:50:58+02:00",
-      "end":   "2026-08-01T05:08:21+02:00",
-      "start_local": "04:50", "end_local": "05:08",
-      "duration_minutes": 17
-    }]
-  }]
-}
-```
-
-### Ortssuche
-
-```
-GET api/geocode.php?q=Hamburg&lang=de
-```
-
-Liefert Name, Koordinaten, Ländercode und passende Zeitzonen.
-
-`country` gewichtet mehrdeutige Eingaben: Die Postleitzahl 20095 gibt es in
-Hamburg, in Cusano Milanino und – als 20-095 – in Lublin. Ohne Angabe wird das
-Land aus dem `Accept-Language`-Header des Browsers abgeleitet.
-
-### Zeitabweichung im Radius
-
-```
-GET api/deviation.php?lat=53.55&radius=100
-```
-
-### Kalender
-
-```
-GET calendar.php?lat=53.5511&lon=9.9937&months=24&rolling=1
-```
-
-| Parameter | Werte | Vorgabe |
-|---|---|---|
-| `lat`, `lon` | Koordinaten | Pflicht |
-| `events` | `golden_morning`, `golden_evening`, `blue_morning`, `blue_evening` (kommagetrennt) | alle |
-| `months` | 1 – 60 | 12 |
-| `end` | eigenes Enddatum `JJJJ-MM-TT` (statt `months`) | – |
-| `rolling` | `1` = rollierend, immer ab Abrufdatum | aus |
-| `tz` | Zeitzonen-Kennung | aus Koordinaten geschätzt |
-| `lang` | `de`, `en`, `it`, `fr`, `es` | `de` |
-| `reminder` | Minuten vor Beginn | keine |
-| `name` | Anzeigename des Orts | Koordinaten |
-
-Für ein Abo `rolling=1` verwenden: Der Kalender wandert dann mit und ist nie leer.
-
----
-
-## Genauigkeit
-
-Der Sonnenstand wird nach dem NOAA-Verfahren berechnet, inklusive atmosphärischer
-Refraktion – gerechnet wird also mit der *scheinbaren* Sonnenhöhe, so wie die Sonne
-tatsächlich am Himmel steht. Nahe am Horizont macht das rund zwei Minuten aus.
-
-Phasengrenzen:
-
-| Phase | Sonnenhöhe |
-|---|---|
-| Goldene Stunde | −4° bis +6° |
-| Blaue Stunde | −6° bis −4° |
-
-Gegen eine unabhängige Referenzimplementierung (Python/Astral) geprüft: über ein
-volles Jahr an sechs Orten von Reykjavík bis Sydney beträgt die mittlere Abweichung
-**0,9 Sekunden**, die größte 3 Sekunden. In Polarnähe kann die Sonne eine Grenze
-streifen statt sie zu kreuzen – dort ist der Zeitpunkt naturgemäß unscharf, die
-Phase erstreckt sich dann ohnehin über Stunden.
-
-An Tagen ohne die jeweilige Phase (Polartag, Polarnacht) entfällt der Termin
-ersatzlos, statt eine falsche Zeit zu erfinden.
-
----
-
-## Datenschutz
-
-- Keine Cookies, keine Sitzungen, kein Tracking, keine Zugriffsprotokolle.
-- Gespeichert wird einzig die Wahl des Farbmodus – im `localStorage` des Browsers,
-  und auch nur, wenn jemand den Umschalter benutzt. Nichts davon erreicht den Server.
-- Die Schrift liegt lokal (`assets/fonts/`) – **kein Aufruf an Google Fonts**.
-- MapLibre liegt lokal (`assets/vendor/`) – kein CDN.
-- Die Ortssuche läuft serverseitig: Suchbegriffe erreichen OpenStreetMap ohne die
-  IP-Adresse des Besuchers.
-- Einzige Ausnahme: Die **Kartenkacheln** lädt der Browser direkt von
-  `tile.openstreetmap.org`, sobald ein Ort gewählt wurde. Vorher wird die Karte gar
-  nicht geladen. Wer auch das vermeiden will, hinterlegt in `assets/js/app.js` eine
-  eigene Kachelquelle.
-
----
-
-## E-Mail-Versand
-
-Ausgeschaltet, solange `LH_MAIL_ENABLED` in `lib/config.php` auf `false` steht.
-Eingeschaltet erscheint im letzten Schritt ein Feld, über das sich der Abo-Link
-verschicken lässt – freiwillig, nie Voraussetzung für den Kalender.
-
-Es wird **nichts gespeichert**: keine Adresse, keine Liste, kein Protokoll. Die
-Nachricht geht raus, danach ist die Adresse vergessen.
-
-Gegen Missbrauch: höchstens `LH_MAIL_MAX_PER_HOUR` Nachrichten je Stunde und
-Besucher, ein für Menschen unsichtbares Feld gegen Skripte, und der Kalenderlink
-muss auf die eigene Installation zeigen – sonst wäre das Formular ein offener
-Versandapparat.
-
-Auf günstigem Webspace ist `mail()` oft gesperrt oder landet im Spam. Dann in
-`lib/config.php` einen SMTP-Zugang eintragen (`LH_SMTP_HOST` und folgende); der
-eingebaute SMTP-Client kommt ohne zusätzliche Bibliothek aus.
-
----
-
-## Unterstützung
-
-In `lib/config.php` steht `LH_COFFEE_USER`. Ist dort ein Buy-me-a-coffee-Benutzername
-hinterlegt, erscheinen ein eigener Abschnitt am Seitenende und ein Link in der
-Fußzeile – beides in den Projektfarben. Leerer Wert blendet beides aus.
-
-Bewusst als eigener Link statt als offizielles BMC-Widget: Dessen Skript kommt von
-einem fremden CDN und würde den Datenschutzabschnitt oben hinfällig machen.
-
----
-
-## Mehrsprachigkeit
-
-Neue Sprache: `lang/de.php` kopieren, Werte übersetzen, als `lang/<code>.php`
-speichern. Die Sprache erscheint automatisch in der Umschaltung – am Code ist nichts
-zu ändern. Kalendertermine, Beschreibungen und Oberfläche folgen derselben Datei.
-
----
-
-## Design
-
-Bildmarke sind drei gestapelte Balken von Gold nach Blau – der Horizont als
-Lichtbänder. Schrift ist Outfit, eine geometrische Grotesk, lokal eingebunden
-(45 KB). Farben, Größen, Abstände und die Regeln zur Marke stehen in
-[DESIGN.md](DESIGN.md), sämtliche Werte in `assets/css/tokens.css`.
-
-Hell- und Dunkelmodus folgen der Systemeinstellung; ein Umschalter in der Kopfzeile
-erlaubt System, Hell oder Dunkel.
-
-Zum Anschauen ohne Server: `lighthours-designvorschau.html` im Browser öffnen.
-
----
-
-## Vor dem Onlinestellen
-
-Sobald der Quellcode veröffentlicht ist, `LH_SOURCE_URL` in `lib/config.php`
-setzen – dann erscheint der Verweis „Quellcode" in der Fußzeile. Solange der
-Wert leer ist, bleibt der Verweis ausgeblendet, statt ins Leere zu zeigen.
-
-Die Datenschutzerklärung beschreibt exakt, was die Anwendung tut. Wer den Code
-ändert – etwa den E-Mail-Versand einschaltet oder die Zählung abschaltet –
-sollte `legal/datenschutz-*.php` entsprechend anpassen.
-
----
-
-## Änderungen
-
-Siehe [CHANGELOG.md](CHANGELOG.md).
-
----
-
-## Lizenz
-
-MIT – siehe [LICENSE](LICENSE). Verwenden, ändern, weitergeben, auch
-kommerziell einsetzen: alles erlaubt.
-
-**Nicht Teil der Lizenz sind der Name „lighthours" und die Bildmarke.** Forks
-und eigene Instanzen sind ausdrücklich willkommen, aber bitte unter eigenem
-Namen – siehe [NOTICE.md](NOTICE.md). Eine unveränderte Instanz zu betreiben und
-dabei auf lighthours zu verweisen, ist selbstverständlich in Ordnung.
-
-Schrift: Outfit steht unter der SIL Open Font License 1.1.
-MapLibre GL JS steht unter der 3-Clause-BSD-Lizenz.
-Ortsdaten: © OpenStreetMap-Mitwirkende, ODbL.
+Von [Lennart Schuchaert](https://lennart.photo/) und Mitwirkenden. [MIT-Lizenz für den Code](LICENSE) · [Marke, Foto und weitere Quellen](NOTICE.md)

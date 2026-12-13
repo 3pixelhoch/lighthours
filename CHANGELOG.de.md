@@ -5,6 +5,15 @@
 Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Nummerierung [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.0](https://github.com/3pixelhoch/lighthours/compare/v1.2.0...v2.0.0) – 13. Dezember 2026
+
+- Wochenplanung mit Zeitstrahlen für morgens und abends, optionaler Karte und bis zu 150 km Umkreis.
+- Polnisch, Niederländisch und Japanisch ergänzt. Die Oberfläche folgt dem Browser und wechselt bei Bedarf auf Englisch.
+- Lichtkarten und auf Wunsch Aufnahmeorte teilen. Fünf Ratgeber auf Deutsch und Englisch.
+- Ältere Google-Abos funktionieren auch ohne PATH_INFO im PHP-Handler. Bestehende Feeds nutzen weiterhin ihren bisherigen Rechenkern.
+- Getrennte [Pakete für Neuinstallation und Upgrade](UPLOAD.md#deutsch), automatische Tests und Kalendervergleiche. Die Konfiguration liegt als Vorlage vor. Kein Git-Pull im laufenden Webverzeichnis.
+- Das frühere E-Mail-Formular entfällt. Der alte Mail-Endpunkt berücksichtigt weiterhin die Konfiguration. Bei Neuinstallationen ist die Statistik zunächst aus.
+
 ## [1.2.0] – 2026-08-07
 
 ### Abonnieren

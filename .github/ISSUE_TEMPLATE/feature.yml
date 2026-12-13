@@ -1,0 +1,15 @@
+name: Feature request · Idee
+description: Suggest an improvement for the next shoot.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: What are you trying to plan? · Was möchtest du planen?
+      description: Use a sample location. Please omit private links and calendar data.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would help? · Was würde helfen?

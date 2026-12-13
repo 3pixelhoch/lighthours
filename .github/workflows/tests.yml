@@ -1,0 +1,26 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check PHP and prepare example configuration
+        run: |
+          php -v
+          php -r 'exit(extension_loaded("mbstring") ? 0 : 1);'
+          git ls-files -z '*.php' | xargs -0 -n1 php -l
+          cp lib/config.example.php lib/config.php
+      - name: Solar calculations and planner
+        run: |
+          php tests/run.php
+          php tests/activity.php
+          node tests/planner-core.test.cjs
+      - name: Install, upgrade and compare feeds
+        run: python3 tests/release.py

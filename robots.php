@@ -24,6 +24,7 @@ Allow: /
 # Kalenderdateien und Schnittstellen gehören nicht in den Suchindex.
 # Sie erzeugen bei jedem Abruf Rechenlast und haben keinen Textinhalt.
 Disallow: /calendar.php
+Disallow: /lh-calendar.php
 Disallow: /calendar.ics
 Disallow: /api/
 Disallow: /check.php

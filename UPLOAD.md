@@ -1,150 +1,52 @@
-# Upload auf die Subdomain
+# LightHours 2.0.0 · Installation and upgrade
 
-Der Ordner **`Website Online`** enthält genau das, was auf den Server gehört –
-nichts weiter. Doku, Tests und die Designvorschau bleiben bewusst draußen.
+[Deutsch](#deutsch) · [Download packages and SHA256SUMS](https://github.com/3pixelhoch/lighthours/releases/tag/v2.0.0)
 
----
+If you use lighthours.app, there is nothing to install. These archives are for independent hosts. The ZIP contents start at the web root. GitHub's automatic source archives are for development.
 
-## 1. Vor dem Upload: eine Zeile ändern
+| Starting point | File |
+| --- | --- |
+| Empty web root | `lighthours-2.0.0-install.zip` |
+| Unmodified public v1.2.0, with local settings | `lighthours-2.0.0-upgrade-from-1.2.0.zip` |
+| Other releases or forks | Compare files in an isolated copy first. Do not apply either ZIP directly. |
 
-In `Website Online/lib/config.php`:
+Download both ZIPs and the checksum list to the same folder and run `shasum -a 256 -c SHA256SUMS`. Extract only the selected ZIP locally.
 
-```php
-const LH_USER_AGENT = 'lighthours/1.0 (+https://deine-domain.de; du@deine-domain.de)';
-```
+## New installation
 
-Das ist keine Formalität. Nominatim, die kostenlose Ortssuche von OpenStreetMap,
-sperrt Zugriffe ohne erreichbare Kontaktadresse – ohne diesen Eintrag findet die
-Suche nichts.
+1. Use a supported PHP release (minimum 8.1), mbstring, cURL or HTTPS streams, and an HTTPS domain. Use Apache with .htaccess, mod_rewrite and PATH_INFO support or configure equivalent routing. Serve the app from the domain root. Deny direct access to lib, legal, lang and cache. Keep configuration and backups private.
+2. Copy `lib/config.example.php` to `lib/config.php`. Set `LH_BASE_URL` to the canonical HTTPS origin without a trailing slash and set `LH_USER_AGENT` to identify your own site with a working contact. Create a writable `cache/` or point `LH_CACHE_DIR` to a private writable directory. Run `php check.php` locally on the host if CLI access is available.
+3. Replace all four templates in `legal/`. Review server logs, map tiles, search, optional statistics and local rules before launch. The bundled social images show the original project branding. Adapt them for a fork. Review the [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) and [tile](https://operations.osmfoundation.org/policies/tiles/) policies and arrange appropriate request limits or a suitable provider.
+4. Upload the prepared contents including hidden .htaccess files to the empty root. Keep the PHP development server local. Verify the checks below.
 
-Optional in derselben Datei:
+## Upgrade from v1.2.0
 
-```php
-const LH_COFFEE_USER = '';  // leer = Kaffee-Button aus
-const LH_SOURCE_URL  = '';            // Adresse des Quellcodes, leer = Verweis aus
-const LH_MAIL_ENABLED = false;        // freiwilliger E-Mail-Versand
-const LH_STATS_PUBLIC = true;         // Zahl aktiver Kalender in der Fußzeile
-```
+1. Back up files, settings, legal texts and cache outside the web root. Rehearse on an isolated copy with synthetic data. Keep the same host, path, rewrite rules and PHP handler. Avoid a checkout or pull into the live directory, since the tracked configuration moved to an example.
+2. Confirm `lib/lh-next/`, `assets/lh-next/`, `api/lh-*.php`, `guide.php`, `lh-calendar.php` and `lh-datenschutz.php` are unused. Upload these additions first. Stop on any collision. Never use a mirror with deletion.
+3. Replace only `calendar.php`, `datenschutz.php`, `impressum.php`, `sitemap.php` and finally `index.php`. Keep `lib/config.php`, the old engine, languages, cache, legal files and .htaccess in place. Review your privacy text for sharing, map use and the counter. Manually add `Disallow: /lh-calendar.php` to your robots rules. The preserved LH_VERSION may still identify 1.2.0 in ICS metadata.
+4. Check a sample subscription before and after the switch. If needed, restore the previous homepage, legal entry points and sitemap from backup. Keep both feed paths, the compatibility fix and supporting files available for anyone who already subscribed. Never restore an old cache over new activity.
 
-`LH_BASE_URL` kann leer bleiben – die Adresse wird automatisch erkannt.
+## Verification
 
----
+- Open the planner and search for a test city. Check language selection, a seven-day preview, privacy and legal pages, sitemap.xml and robots.txt.
+- Try `/calendar.php?lat=53&lon=9&months=1`, `/calendar.ics?lat=53&lon=9&months=1` and `/lh-calendar.php?lat=53&lon=9&months=1`. Expect text/calendar and VEVENT records. Test an encoded Google path on the real host with sample coordinates. Forward the complete path to PHP.
+- Verify direct web access to private folders is blocked. Never post real subscriptions or server logs. Calendar clients decide when to refresh.
+- Optional counting uses distinct calendar fingerprints fetched over 30 UTC dates, including file downloads. Both stats flags default to false on a new install. There is no cron job or immediate deletion signal.
 
-## 2. Hochladen
+## Deutsch
 
-Den **Inhalt** von `Website Online` in das Wurzelverzeichnis der Subdomain legen,
-nicht den Ordner selbst. Danach muss `index.php` direkt unter
-`https://deine-domain.de/index.php` liegen.
+Für bestehende Abos auf lighthours.app ist kein Upload nötig. Die Pakete sind für eigene Server gedacht. Beide ZIPs und SHA256SUMS in denselben Ordner laden, mit `shasum -a 256 -c SHA256SUMS` prüfen und nur das passende ZIP lokal entpacken.
 
-```
-deine-domain.de/
-├── index.php
-├── calendar.php
-├── .htaccess          ← unbedingt mit hochladen, viele FTP-Programme
-│                        blenden Dateien mit führendem Punkt aus
-├── site.webmanifest
-├── api/  lang/  lib/  assets/
-```
+### Neuinstallation
 
-**PHP-Version auf 8.1 oder neuer stellen.** Meist im Hosting-Panel unter
-„PHP-Einstellungen“. Ältere Versionen brechen ab, weil der Code moderne Syntax
-nutzt.
+1. Das Installations-ZIP nur für ein leeres Webverzeichnis verwenden. Aktuell gepflegtes PHP ab 8.1, mbstring, cURL oder HTTPS-Streams, HTTPS-Domain und Apache mit .htaccess, mod_rewrite und PATH_INFO oder gleichwertiger Konfiguration bereitstellen. Direkte Zugriffe auf lib, legal, lang und cache sperren.
+2. `lib/config.example.php` nach `lib/config.php` kopieren. Eigene HTTPS-Adresse ohne abschließenden Schrägstrich in `LH_BASE_URL` und echte Kontaktangaben in `LH_USER_AGENT` eintragen. Schreibbaren Cache anlegen, möglichst außerhalb des Webverzeichnisses. Mit Shell-Zugriff hilft `php check.php`.
+3. Alle vier Vorlagen in `legal/` anpassen. Protokolle, Kartendienst, Ortssuche, optionale Statistik und Anbieterbedingungen prüfen. Bei eigener Marke auch die Vorschaubilder ändern. Vorbereitete Dateien inklusive versteckter .htaccess-Dateien hochladen.
 
----
+### Upgrade von v1.2.0
 
-## 3. Danach prüfen
-
-Ruf **`https://deine-domain.de/check.php`** auf. Die Seite prüft PHP-Version,
-Erweiterungen, ausgehende Verbindungen, die Kontaktadresse, die Berechnung und die
-Ortssuche – und nennt bei jedem Fehlschlag den nächsten Schritt.
-
-Steht dort überall ein Haken, kannst du `check.php` löschen.
-
-Einen Punkt prüft die Seite nicht selbst: Ruf `…/lib/config.php` auf. Es muss ein
-**404** erscheinen. Wird stattdessen die Datei angezeigt, wertet dein Hoster die
-`.htaccess` nicht aus – dann die Verzeichnisse `lib`, `lang` und `cache` über das
-Hosting-Panel sperren.
-
----
-
-## 4. Optional: Zwischenspeicher
-
-Ein Verzeichnis `cache/` mit Schreibrechten beschleunigt wiederholte Ortssuchen und
-entlastet OpenStreetMap. Es wird von selbst angelegt, sofern die Rechte es zulassen.
-Fehlt es, arbeitet alles weiter – nur eben ohne Zwischenspeicher.
-
----
-
-## 5. Beim Aktualisieren: was bleiben muss
-
-Alle Dateien lassen sich bedenkenlos überschreiben — bis auf zwei Dinge.
-
-### `cache/` niemals löschen
-
-Das ist das **einzige** Verzeichnis, in dem die Anwendung schreibt:
-
-| Inhalt | Bedeutung |
-|---|---|
-| `cache/stats/` | die Zahl aktiver Kalender in der Fußzeile |
-| `cache/limits/` | Missbrauchsbremse des E-Mail-Versands |
-| `cache/v2_geo_*.json` | zwischengespeicherte Ortssuchen |
-
-Der Ordner liegt bewusst **nicht** im Ordner `Website Online`. Wer im
-FTP-Programm einen Abgleich mit Löschen benutzt („Synchronisieren", „Mirror",
-„Nicht vorhandene Dateien entfernen"), löscht ihn damit auf dem Server mit.
-
-Stell dein FTP-Programm auf **Hochladen und Überschreiben** um, ohne Löschen.
-Oder nimm `cache` in die Ausschlussliste auf.
-
-**Halb so wild, wenn es doch passiert:** Alles darin baut sich von selbst wieder
-auf. Die Ortssuchen werden bei Bedarf neu geholt, und die Kalenderzahl steigt
-binnen eines Tages wieder auf den richtigen Stand — denn jede Kalender-App, die
-ein Abo hält, ruft die Adresse täglich ab und wird dabei erneut gezählt.
-
-### `lib/config.php` mit Bedacht
-
-Diese Datei trägt deine Kontaktadresse, die Basis-URL und den Coffee-Namen. In
-`Website Online` steht die richtige Fassung, sie kann also überschrieben werden.
-Wer aber direkt auf dem Server etwas geändert hat, überschreibt es damit.
-
-### `check.php` nach dem Einrichten löschen
-
-Sie wird nur zum Prüfen gebraucht und beim nächsten Upload wieder mitkommen.
-Einfach danach wieder entfernen.
-
----
-
-## 6. Was ein Upload **nicht** kaputtmachen kann
-
-Bestehende Abonnements. Ein Abo ist nichts als eine Adresse in der Kalender-App
-des Nutzers; auf dem Server steht dazu nichts. Der Kalender wird bei jedem
-Abruf neu berechnet.
-
-Solange `calendar.php` erreichbar bleibt und die Domain dieselbe ist, laufen
-alle Abos weiter — auch wenn du jede einzelne Datei austauschst.
-
----
-
-## 7. Abo-Links brauchen HTTPS
-
-Kalender-Abos ruft nicht dein Gerät ab, sondern der Server des Kalenderanbieters:
-
-| Kalender | ruft ab von | braucht öffentliche URL |
-|---|---|---|
-| Apple Kalender | deinem Gerät | nein |
-| Google Kalender | Googles Servern | **ja** |
-| Outlook Web | Microsofts Servern | **ja** |
-
-Auf einer öffentlichen Subdomain ist das erfüllt. Ein gültiges HTTPS-Zertifikat
-sollte trotzdem stehen – viele Kalender-Apps verweigern `webcal://` über
-unverschlüsselte Verbindungen. Let's Encrypt reicht und ist bei fast allen Hostern
-mit einem Klick aktiviert.
-
----
-
-## Beim nächsten Mal
-
-`Website Online` wird bei jeder Änderung neu erzeugt. Einfach wieder komplett
-hochladen und überschreiben – es gibt keine Datenbank und keinen Zustand, der
-verloren gehen könnte. Nur `lib/config.php` mit deinen Einträgen vorher sichern
-oder danach erneut anpassen.
+1. Nur für die öffentliche v1.2.0 mit eigenen Einstellungen das Upgrade-ZIP verwenden. Bei anderen Ständen zuerst einzeln vergleichen. Vollständige Sicherung außerhalb des Webverzeichnisses anlegen und das Upgrade an einer isolierten Kopie testen. Kein Git-Pull im Webverzeichnis, keine Synchronisation mit Löschfunktion.
+2. Zuerst die neuen Ordner `lib/lh-next/` und `assets/lh-next/` sowie `api/lh-*.php`, `guide.php`, `lh-calendar.php` und `lh-datenschutz.php` ergänzen. Falls davon schon etwas existiert, vor dem Überschreiben abbrechen.
+3. Nur `calendar.php`, `datenschutz.php`, `impressum.php`, `sitemap.php` und zuletzt `index.php` ersetzen. Bestehende Konfiguration, Domain, Pfade, Weiterleitungen, Rechtstexte, alten Rechenkern und Cache erhalten. Datenschutz prüfen und `Disallow: /lh-calendar.php` in den Robots-Regeln ergänzen. Die bisherige Versionskennung kann in den ICS-Metadaten stehen bleiben.
+4. Ortssuche, sieben Tage, Sprachen, Rechtstexte, Sitemap und die drei Kalenderbeispiele unter [Verification](#verification) prüfen. Alte Google-Pfade mit Testkoordinaten ausprobieren. Der Server muss den ganzen Pfad an PHP durchreichen. Die optionale Statistik zählt unterschiedliche Kalenderabrufe über 30 UTC-Tage, auch Downloads. Sie braucht keinen Cronjob.
+5. Bei Problemen bisherige Startseite, Rechtstext-Einstiege und Sitemap aus der Sicherung wiederherstellen. Beide Kalenderwege, die Google-Korrektur und alle benötigten Dateien für neue Abos erhalten. Laufende Statistiken und Cache unangetastet lassen.

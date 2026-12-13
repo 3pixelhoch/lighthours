@@ -21,11 +21,34 @@ use LightHours\Ics;
 use LightHours\Stats;
 use LightHours\Timezone;
 
-// Zuerst den Pfad auswerten: Google Kalender kommt mit Fragezeichen-Listen
-// im Abo-Verweis nicht zurecht.
+// Alte Google-Abos enthalten die gesamte Abfrage als Base64url im Pfad.
+// Manche PHP-Handler liefern bei der Endung .ics kein PATH_INFO.
+$hasQueryCoords = isset($_GET['lat'], $_GET['lon']);
+$googlePath = false;
+if (!$hasQueryCoords) {
+    $path = explode('?', (string) ($_SERVER['REQUEST_URI'] ?? ''), 2)[0];
+    if (preg_match('~/calendar\.php/([A-Za-z0-9_-]+)/lighthours\.ics$~D', $path, $match)) {
+        $_SERVER['PATH_INFO'] = '/' . $match[1] . '/lighthours.ics';
+    }
+    $googlePath = (bool) preg_match('~^/[A-Za-z0-9_-]+/lighthours\.ics$~D', $_SERVER['PATH_INFO'] ?? '');
+}
 LightHours\read_path_params();
 
-[$lat, $lon] = LightHours\read_coords();
+if (!$googlePath) {
+    // Für bisher funktionierende Abfrage-URLs bleibt der ursprüngliche Weg erhalten.
+    [$lat, $lon] = LightHours\read_coords();
+} else {
+    // filter_input sieht nur die ursprüngliche Abfrage. Hier sind die aus
+    // dem Pfad ergänzten Werte nötig. Explizite Parameter haben Vorrang.
+    $lat = filter_var($_GET['lat'] ?? '', FILTER_VALIDATE_FLOAT);
+    $lon = filter_var($_GET['lon'] ?? '', FILTER_VALIDATE_FLOAT);
+    if ($lat === false || $lon === false) {
+        LightHours\json_error('Parameter lat und lon sind erforderlich.', 422);
+    }
+    if ($lat < -90 || $lat > 90 || $lon < -180 || $lon > 180) {
+        LightHours\json_error('Koordinaten außerhalb des gültigen Bereichs.', 422);
+    }
+}
 
 $events = LightHours\read_events($_GET['events'] ?? null);
 $lang   = (string) ($_GET['lang'] ?? LH_DEFAULT_LANG);

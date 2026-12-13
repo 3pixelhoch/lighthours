@@ -7,12 +7,12 @@
 # andere; sind beide da, schadet die Doppelung nicht.
 
 <IfModule mod_alias.c>
-  RedirectMatch 403 ^/(lib|lang|cache|partials|legal|tests)/
+  RedirectMatch 403 ^/(lib|lang|cache|partials|legal|tests|scripts|docs|\.git|\.github)/
 </IfModule>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(lib|lang|cache|partials|legal|tests)/ - [F,L]
+  RewriteRule ^(lib|lang|cache|partials|legal|tests|scripts|docs|\.git|\.github)/ - [F,L]
 </IfModule>
 
 <IfModule mod_authz_core.c>
@@ -61,7 +61,7 @@ AddDefaultCharset UTF-8
 # --- MIME-Typen, die manche Hoster nicht kennen ------------------------------
 <IfModule mod_mime.c>
   AddType font/woff2 .woff2
-  AddType image/webp .webp
+  AddType image/avif .avif
   AddType text/calendar .ics
   AddType application/manifest+json .webmanifest
   AddType image/webp .webp

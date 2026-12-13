@@ -13,3 +13,9 @@ Thumbs.db
 
 # Protokolle
 *.log
+
+/lib/config.php
+/dist/
+__pycache__/
+.env*
+node_modules/

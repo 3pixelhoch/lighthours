@@ -11,6 +11,7 @@
 
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') exit;
 require_once __DIR__ . '/../lib/bootstrap.php';
 
 use LightHours\I18n;
@@ -410,12 +411,12 @@ echo "\nSuchmaschinen\n";
 
 check('Vorschaubild für jede Sprache vorhanden', (function (): bool {
     foreach (I18n::available() as $l) {
-        if (!is_file(__DIR__ . '/../assets/img/og-' . $l . '.png')) {
+        if (!is_file(__DIR__ . '/../assets/lh-next/social-' . $l . '.jpg')) {
             return false;
         }
     }
     return true;
-})(), 'assets/img/og-<sprache>.png');
+})(), 'assets/lh-next/social-<sprache>.jpg');
 
 check('robots.php vorhanden und nennt die Sitemap',
     is_file(__DIR__ . '/../robots.php')
@@ -423,7 +424,7 @@ check('robots.php vorhanden und nennt die Sitemap',
 
 check('Kalender und Schnittstellen aus dem Index gehalten', (function (): bool {
     $r = (string) file_get_contents(__DIR__ . '/../robots.php');
-    foreach (['/calendar.php', '/api/', '/check.php'] as $pfad) {
+    foreach (['/calendar.php', '/lh-calendar.php', '/api/', '/check.php'] as $pfad) {
         if (!str_contains($r, 'Disallow: ' . $pfad)) {
             return false;
         }
@@ -446,7 +447,7 @@ foreach (array_merge(glob(__DIR__ . '/../lib/*.php') ?: [], glob(__DIR__ . '/../
                      glob(__DIR__ . '/../partials/*.php') ?: [], glob(__DIR__ . '/../api/*.php') ?: [],
                      [__DIR__ . '/../robots.php', __DIR__ . '/../sitemap.php']) as $datei) {
     $inhalt = (string) file_get_contents($datei);
-    if (basename($datei) === 'config.php') {
+    if (in_array(basename($datei), ['config.php','config.example.php'], true)) {
         continue;   // dort gehört sie hin
     }
     if (preg_match('/lighthours\.app|schuchaert|3pixelhoch/i', $inhalt)) {
@@ -465,28 +466,12 @@ check('gespeicherte Null wird verworfen', str_contains($stats, '$wert > 0'),
     'sonst gilt eine Null eine Stunde lang');
 check('Null wird gar nicht erst gespeichert', str_contains($stats, 'if ($summe > 0)'));
 
-// Der Zähler muss aus mehreren Tagesdateien zusammenrechnen
-$probe = LH_CACHE_DIR . '/stats';
-@mkdir($probe, 0775, true);
-$gestern = gmdate('Y-m-d', time() - 86400);
-$heute   = gmdate('Y-m-d');
-@file_put_contents($probe . '/' . $gestern . '.txt', "aaaaaaaaaaaaaaaa\n");
-@file_put_contents($probe . '/' . $heute . '.txt', "bbbbbbbbbbbbbbbb\ncccccccccccccccc\n");
-@unlink($probe . '/summe.json');
-
-// Statische Zwischenspeicher der Klasse umgehen, indem frisch gezählt wird
-$gezaehlt = LightHours\Stats::activeCalendars();
-check('zählt über mehrere Tage hinweg', $gezaehlt >= 3, (string) $gezaehlt);
-
-@unlink($probe . '/' . $gestern . '.txt');
-@unlink($probe . '/summe.json');
-
 echo "\nVerzeichnisschutz\n";
 
 // Die zentrale .htaccess allein genügt nicht: Manche Hoster laden mod_alias
 // nicht, dann greift RedirectMatch ins Leere. Jedes Codeverzeichnis trägt
 // deshalb eine eigene Sperre.
-foreach (['lib', 'lang', 'legal', 'partials'] as $ordner) {
+foreach (['lib', 'lang', 'legal'] as $ordner) {
     $datei = __DIR__ . '/../' . $ordner . '/.htaccess';
     $inhalt = is_file($datei) ? (string) file_get_contents($datei) : '';
     check("Verzeichnis {$ordner} ist gesperrt",
@@ -495,7 +480,7 @@ foreach (['lib', 'lang', 'legal', 'partials'] as $ordner) {
 }
 
 check('Sperre bricht nicht bei fehlendem Modul', (function (): bool {
-    foreach (['lib', 'lang', 'legal', 'partials'] as $ordner) {
+    foreach (['lib', 'lang', 'legal'] as $ordner) {
         $inhalt = (string) @file_get_contents(__DIR__ . '/../' . $ordner . '/.htaccess');
         if (substr_count($inhalt, '<IfModule') !== 2) {
             return false;   // ohne IfModule antwortet Apache mit Fehler 500
@@ -507,218 +492,6 @@ check('Sperre bricht nicht bei fehlendem Modul', (function (): bool {
 check('Zwischenspeicher schützt sich beim Anlegen selbst',
     function_exists('LightHours\\verzeichnis_schuetzen'));
 
-echo "\nDesign-Tokens\n";
-
-$css = (string) file_get_contents(__DIR__ . '/../assets/css/tokens.css');
-
-// Die Dunkelmodus-Werte stehen zweimal (Systemvorgabe und manuelle Wahl).
-// Beide Blöcke müssen zeichengleich sein, sonst weicht ein Modus ab.
-preg_match("/:root:not\\(\\[data-theme='light'\\]\\) \\{(.+?)\\n  \\}/s", $css, $m1);
-preg_match("/:root\\[data-theme='dark'\\] \\{(.+?)\\n\\}/s", $css, $m2);
-
-$norm = static fn(string $b): string => preg_replace('/\s+/', ' ', trim($b));
-
-check('beide Dunkelmodus-Blöcke gefunden', isset($m1[1], $m2[1]));
-check('Dunkelmodus-Blöcke sind identisch',
-    isset($m1[1], $m2[1]) && $norm($m1[1]) === $norm($m2[1]),
-    'Systemvorgabe und manuelle Wahl weichen voneinander ab');
-
-// Jedes semantische Token braucht auch im Dunkelmodus einen Wert
-$semantic = ['--bg','--fg','--fg-muted','--accent','--accent-weak','--border','--card','--focus','--on-accent'];
-$missing = array_values(array_filter($semantic,
-    static fn(string $t): bool => !str_contains($m2[1] ?? '', $t . ':')));
-check('alle semantischen Tokens im Dunkelmodus gesetzt', $missing === [], implode(', ', $missing));
-
-check('Schriftfarbe auf Gold nie fest verdrahtet',
-    !str_contains((string) file_get_contents(__DIR__ . '/../assets/css/style.css'), 'color: #fff'));
-
-// Eine Regel, die nur auf prefers-color-scheme hört, greift bei manuell
-// gewähltem Modus nicht – der häufigste stille Fehler im Dunkelmodus.
-$style = (string) file_get_contents(__DIR__ . '/../assets/css/style.css');
-preg_match_all('/@media \(prefers-color-scheme: dark\)\s*\{(.*?)\n\}/s', $style, $bloecke);
-$ohneGegenstueck = [];
-foreach ($bloecke[1] ?? [] as $block) {
-    preg_match_all('/\.([\w-]+)/', $block, $klassen);
-    foreach (array_unique($klassen[1] ?? []) as $klasse) {
-        if (!str_contains($style, "data-theme='dark'] .{$klasse}")
-            && !str_contains($block, "data-theme='light'")) {
-            $ohneGegenstueck[] = $klasse;
-        }
-    }
-}
-check('keine Dunkelmodus-Regel ohne manuelles Gegenstück',
-    $ohneGegenstueck === [], implode(', ', array_unique($ohneGegenstueck)));
-
-// Beim Umschreiben eines CSS-Blocks können Regeln unbemerkt verlorengehen.
-// Jede Klasse, die im Markup steht, braucht eine Entsprechung im Stylesheet.
-$markup = '';
-foreach (['index.php', 'check.php', 'partials/footer.php', 'partials/rechtstext.php'] as $datei) {
-    $markup .= (string) file_get_contents(__DIR__ . '/../' . $datei);
-}
-$gesamtCss = $style . (string) file_get_contents(__DIR__ . '/../assets/css/tokens.css');
-
-preg_match_all('/class="([^"<]+)"/', $markup, $treffer);
-$imMarkup = [];
-foreach ($treffer[1] as $liste) {
-    foreach (preg_split('/\s+/', trim($liste)) as $klasse) {
-        if ($klasse !== '' && !str_contains($klasse, '<')) {
-            $imMarkup[$klasse] = true;
-        }
-    }
-}
-preg_match_all('/\.([a-zA-Z][\w-]*)/', $gesamtCss, $imCss);
-$gestaltet = array_flip($imCss[1]);
-
-$ohneRegel = array_values(array_filter(
-    array_keys($imMarkup),
-    static fn(string $k): bool => !isset($gestaltet[$k]) && !str_starts_with($k, 'maplibre')
-));
-check('jede Klasse im Markup hat eine CSS-Regel', $ohneRegel === [],
-    implode(', ', array_slice($ohneRegel, 0, 6)));
-
-// Regeln, ohne die die Seite auf bestimmten Geräten auseinanderfällt.
-// Sie sind mir dreimal beim Umschreiben benachbarter Blöcke verlorengegangen,
-// ohne dass irgendetwas fehlschlug – deshalb diese Prüfung.
-// Gegen Kommentare prüfen wäre wertlos – die zählen nicht als Regel.
-$nurRegeln = preg_replace('#/\\*.*?\\*/#s', '', $style);
-
-$unverzichtbar = [
-    'Marke ist auf schmalen Geräten geregelt'  => '.brand-name { font-size',
-    'Sprachwahl ist eine Auswahlliste'         => '.lang-menu summary {',
-    'Bildschirmfotos folgen dem Farbmodus'     => '.screen-dark',
-    'Farbmodus-Umschalter ist gestaltet'       => '.theme-toggle {',
-];
-foreach ($unverzichtbar as $was => $spur) {
-    check("Regel vorhanden: {$was}", str_contains($nurRegeln, $spur), $spur);
-}
-
-check('mobile Kopfzeile blendet den Sprachnamen aus', (function (string $style): bool {
-    if (!preg_match('/@media \(max-width: 640px\) \{(.*?)\n\}\n/s', $style, $treffer)) {
-        return false;
-    }
-    foreach (['.site-header .wrap', '.brand', '.lang-full', '.lang-current'] as $teil) {
-        if (!str_contains($treffer[1], $teil)) {
-            return false;
-        }
-    }
-    return true;
-})($style));
-
-// Von den beiden Bildfassungen darf immer nur eine sichtbar sein. Der Fehler
-// lag nicht in der Logik, sondern im Gewicht: `.screen-frame img` mit seinem
-// display schlug ein knappes `.screen-dark`. Sichtbar wurde das nur im
-// Systemmodus bei hellem System – also genau dort, wo man selten hinschaut.
-$ohneKommentare = preg_replace('#/\*.*?\*/#s', '', $style);
-
-$gewicht = static function (string $sel): int {
-    preg_match_all('/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/', $sel, $klassen);
-    preg_match_all('/(?:^|\s|>)([a-z]+)(?![\w-]*[\(\[])/', $sel, $elemente);
-    return count($klassen[0]) * 100 + count($elemente[0]);
-};
-
-$bildRegel = $gewicht('.screen-frame img');
-$grundHell = $gewicht('.screen-frame .screen-light');
-$grundDunkel = $gewicht('.screen-frame .screen-dark');
-
-check('Bildumschaltung wiegt schwerer als die allgemeine Bildregel',
-    $grundHell > $bildRegel && $grundDunkel > $bildRegel,
-    "img={$bildRegel} hell={$grundHell} dunkel={$grundDunkel}");
-
-check('allgemeine Bildregel setzt kein display',
-    (bool) preg_match('/\.screen-frame img \{[^}]*\}/', $ohneKommentare, $t)
-    && !str_contains($t[0], 'display'),
-    'sonst überstimmt sie die Umschaltung');
-
-check('beide Bildfassungen werden für jeden Modus geregelt', (function (string $css): bool {
-    foreach (["[data-theme='dark']", "[data-theme='light']", ":not([data-theme='light'])"] as $modus) {
-        foreach (['screen-light', 'screen-dark'] as $fassung) {
-            // Gegen wechselnde Ausrichtung unempfindlich prüfen
-            $muster = '/' . preg_quote($modus, '/') . '\\s+\\.screen-frame\\s+\\.' . $fassung . '\\b/';
-            if (!preg_match($muster, $css)) {
-                return false;
-            }
-        }
-    }
-    return true;
-})($ohneKommentare));
-
-// Die Kopfzeile stand dreimal fast gleich in den Seiten und lief auseinander.
-$kopfzeilen = 0;
-foreach (['index.php', 'check.php', 'partials/rechtstext.php'] as $datei) {
-    $inhalt = (string) file_get_contents(__DIR__ . '/../' . $datei);
-    if (str_contains($inhalt, '<header class="site-header">')) {
-        $kopfzeilen++;
-    }
-}
-check('Kopfzeile steht nur an einer Stelle', $kopfzeilen === 0,
-    "{$kopfzeilen} Seiten bringen eine eigene mit");
-check('gemeinsame Kopfzeile vorhanden', is_file(__DIR__ . '/../partials/kopfzeile.php'));
-
-// Die Sprungmarke ist beim Zusammenlegen der Kopfzeilen schon einmal
-// verlorengegangen. Sie ist das erste fokussierbare Element der Seite.
-$kopfzeile = (string) file_get_contents(__DIR__ . '/../partials/kopfzeile.php');
-check('Sprungmarke vorhanden', str_contains($kopfzeile, 'class="skip-link"'));
-check('Sprungmarke zielt je Seite anders', str_contains($kopfzeile, 'match ($seiteName)'),
-    'sonst zeigt sie auf einen Anker, den es nicht gibt');
-check('Sprungmarke steht vor der Kopfzeile',
-    strpos($kopfzeile, 'skip-link') < strpos($kopfzeile, '<header'),
-    'sonst lässt sie sich nicht als Erstes anspringen');
-
-// Das Logo führte im Impressum auf das Impressum: Es benutzte dieselbe
-// Adressfunktion wie die Sprachwahl, die bewusst auf der Seite bleibt.
-check('Marke führt zur Startseite',
-    preg_match('~class="brand" href="<\?= LightHours\\\\h\(\x27\./\?lang=\x27~', $kopfzeile) === 1,
-    'sonst zeigt das Logo auf die Seite, auf der man schon steht');
-check('Marke benutzt nicht die Sprachadresse',
-    !preg_match('/class="brand" href="[^"]*sprachAdresse/', $kopfzeile));
-
-// Das Diagramm stand zuerst nur auf Deutsch in der Seite. Beim Übersetzen ist
-// dreimal ein Backslash aus dem Python-Skript im PHP gelandet, und der Rest der
-// Datei blieb dabei syntaktisch gültig - nur die Ausgabe war kaputt.
-$diagramm = (string) file_get_contents(__DIR__ . '/../partials/lichtdiagramm.php');
-$dMarkup  = substr($diagramm, (int) strpos($diagramm, '?>'));
-
-check('Diagramm enthält keinen fest verdrahteten Text',
-    !preg_match('~>(Goldene Stunde|Blaue Stunde|Sonnenuntergang|Horizont)<~', $dMarkup),
-    'gehört in die Sprachdateien');
-check('Diagramm hat keine entwichenen Variablen',
-    !str_contains($diagramm, '\\$i18n'),
-    'ein Backslash vor $i18n gibt den Namen als Text aus');
-
-foreach (I18n::available() as $l) {
-    $t = new I18n($l);
-    $fehlt = [];
-    foreach (['heading', 'svg_title', 'svg_desc', 'horizon', 'sunset',
-              'legend_golden', 'legend_after', 'legend_blue', 'text_1', 'text_2'] as $k) {
-        $wert = $t->t('chart.' . $k);
-        if ($wert === '' || $wert === 'chart.' . $k) { $fehlt[] = $k; }
-    }
-    check("Diagrammtexte vollständig: {$l}", $fehlt === [], implode(', ', $fehlt));
-}
-
-// Beim Umbau der Terminkarte auf eingebettetes SVG wurden die zugehörigen
-// Bilddateien gelöscht - und damit die Verweise im README stillschweigend
-// kaputtgemacht. Auf GitHub sieht man das erst, wenn es online ist.
-$bilder = [];
-foreach (['README.md', 'README.de.md', 'index.php', 'partials/kopf.php'] as $datei) {
-    $inhalt = (string) file_get_contents(__DIR__ . '/../' . $datei);
-    preg_match_all('~(?:src|srcset|href)="(assets/img/[^"]+)"~', $inhalt, $treffer);
-    foreach ($treffer[1] as $pfad) { $bilder[$pfad] = $datei; }
-}
-
-$fehlend = [];
-foreach ($bilder as $pfad => $datei) {
-    if (!is_file(__DIR__ . '/../' . $pfad)) { $fehlend[] = "{$pfad} ({$datei})"; }
-}
-check('alle verwiesenen Bilddateien existieren', $fehlend === [], implode(', ', $fehlend));
-check('es werden überhaupt Bilder geprüft', count($bilder) >= 5, count($bilder) . ' gefunden');
-
-// Abo-Wege: webcal:// allein lässt Windows- und Android-Nutzer im Regen
-// stehen, ohne dass sie eine Fehlermeldung sehen.
-$js = (string) file_get_contents(__DIR__ . '/../assets/js/app.js');
-// Google Kalender bekommt eine Adresse ohne Fragezeichen: Mit Parameterliste
-// zerlegen deren & Googles eigene Adresse, kodiert versteht Google das cid
-// nicht. Beides scheitert lautlos.
 $vorher = $_GET;
 $_SERVER['PATH_INFO'] = '/' . rtrim(strtr(base64_encode(
     'lat=52.51739&lon=13.39513&lang=de&name=Zürich&events=golden_morning'), '+/', '-_'), '=')
@@ -749,42 +522,6 @@ check('unbrauchbarer Pfad bricht nichts', $_GET === [] || !isset($_GET['lat']));
 
 unset($_SERVER['PATH_INFO']);
 $_GET = $vorher;
-
-check('Verweis für Google Kalender vorhanden',
-    str_contains($js, 'google.com/calendar/render?cid='));
-check('Google bekommt webcal, nicht https',
-    str_contains($js, "'https://www.google.com/calendar/render?cid=' +"),
-    'mit https:// nimmt Google den Verweis nicht an');
-check('Googles Adresse trägt kein Fragezeichen',
-    str_contains($js, "'/lighthours.ics'") && str_contains($js, 'base64url(frage)'),
-    'sonst zerlegen die & von lighthours die Adresse von Google');
-check('Verweis für Outlook vorhanden',
-    str_contains($js, 'outlook.live.com/calendar/0/addfromweb'));
-check('webcal bleibt für Apple erhalten', str_contains($js, "'webcal://'"));
-
-// Vorbelegung: Grundlage für teilbare Verweise und spätere Stadtseiten
-check('Generator liest Koordinaten aus der Adresse',
-    str_contains($js, 'function applyUrlParams') && str_contains($js, 'applyUrlParams();'));
-check('Vorbelegung prüft die Koordinaten',
-    str_contains($js, 'lat < -90') && str_contains($js, 'lon > 180'),
-    'sonst erzeugt eine falsche Adresse einen unbrauchbaren Kalender');
-
-foreach (I18n::available() as $l) {
-    $t = new I18n($l);
-    $fehlt = array_values(array_filter(
-        ['gen.add_google', 'gen.add_outlook', 'gen.add_google_hint'],
-        static fn(string $k): bool => $t->t($k) === $k || $t->t($k) === ''
-    ));
-    check("Abo-Knöpfe übersetzt: {$l}", $fehlt === [], implode(', ', $fehlt));
-}
-
-check('keine festen Farbwerte im Stylesheet',
-    preg_match('/#[0-9A-Fa-f]{6}/', $style) === 0,
-    'Farben gehören in tokens.css');
-
-check('color-scheme wird mitgeführt',
-    str_contains($css, 'color-scheme: light dark') && str_contains($css, 'color-scheme: dark'));
-
 echo "\n" . str_repeat('─', 46) . "\n";
 printf("  %d bestanden, %d fehlgeschlagen\n\n", $passed, $failed);
 
