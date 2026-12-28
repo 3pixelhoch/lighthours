@@ -4,19 +4,23 @@ English and German are welcome. [Report a problem, suggest a feature or improve 
 
 ## Local checks
 
-Use a fresh, full clone with the v1.2.0 history. Work on a branch. PHP with mbstring, Node.js and Python 3 are sufficient for the main checks. Copy the example configuration locally. Keep production caches and settings out of your development tree.
+Use a fresh, full clone with the v1.2.0 history and v2.0.0 tag. Work on a branch. PHP with mbstring, cURL and PDO SQLite, Node.js and Python 3 are sufficient for the main checks. Copy the example configuration locally. Keep production caches and settings out of your development tree.
 
 ```sh
 cp -n lib/config.example.php lib/config.php
 php tests/run.php
 php tests/activity.php
 node tests/planner-core.test.cjs
+for status in 200 302 404 503; do php tests/pageview.test.php "$status"; done
+node tests/privacy.test.cjs
+python3 tests/search-limits.test.py
+python3 tests/subscriptions.test.py
 python3 tests/release.py
 ```
 
-The package builder reads the **Git index** using the paths in `scripts/runtime.txt`. Stage only the intended changes before package testing. Check the staged diff for secrets. The release test builds both archives, installs them in temporary directories, compares synthetic v1.2.0 feeds and checks new paths, locales, images and guides. It uses a PHP router to model rewrites. Test real rewrite rules separately.
+The package builder reads the **Git index** using the paths in `scripts/runtime.txt`. Stage only the intended changes before package testing. Check the staged diff for secrets. The release test builds all three archives, installs them in temporary directories, compares synthetic v1.2.0 and v2.0.0 feeds and checks new paths, locales, images and guides. It uses a PHP router to model rewrites. Test real rewrite rules separately.
 
-For the optional browser checks, make Playwright and Google Chrome available locally. Run `php -S 127.0.0.1:18765` in one terminal and `node tests/share.browser.cjs` in another with the sample config. Browser requests stay on loopback. Review the temporary screenshots and console report.
+For the optional browser checks, install Playwright, its Firefox and WebKit browsers and Google Chrome locally. Run `php -S 127.0.0.1:18765` in one terminal and `node tests/share.browser.cjs` in another with the sample config. Also run `node tests/timeline.browser.cjs` and `node tests/update13.browser.cjs` against that server. Run `node tests/subscriptions.browser.cjs` for a separate temporary SQLite fixture on port 18786. Browser requests stay on loopback. Review the temporary screenshots and console report.
 
 ## Translation workflow
 

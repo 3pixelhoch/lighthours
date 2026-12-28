@@ -1,16 +1,17 @@
-# LightHours 2.0.0 · Installation and upgrade
+# LightHours 2.1.0 · Installation and upgrade
 
-[Deutsch](#deutsch) · [Download packages and SHA256SUMS](https://github.com/3pixelhoch/lighthours/releases/tag/v2.0.0)
+[Deutsch](#deutsch) · Update 13
 
 If you use lighthours.app, there is nothing to install. These archives are for independent hosts. The ZIP contents start at the web root. GitHub's automatic source archives are for development.
 
 | Starting point | File |
 | --- | --- |
-| Empty web root | `lighthours-2.0.0-install.zip` |
-| Unmodified public v1.2.0, with local settings | `lighthours-2.0.0-upgrade-from-1.2.0.zip` |
-| Other releases or forks | Compare files in an isolated copy first. Do not apply either ZIP directly. |
+| Empty web root | `lighthours-2.1.0-install.zip` |
+| Unmodified public v1.2.0, with local settings | `lighthours-2.1.0-upgrade-from-1.2.0.zip` |
+| Unmodified public v2.0.0, with local settings | `lighthours-2.1.0-upgrade-from-2.0.0.zip` |
+| Other releases or forks | Compare files in an isolated copy first. Check every replacement before uploading. |
 
-Download both ZIPs and the checksum list to the same folder and run `shasum -a 256 -c SHA256SUMS`. Extract only the selected ZIP locally.
+From a full, clean Git clone including tags, run `python3 scripts/package.py`. In `dist/` verify the archives with `shasum -a 256 -c SHA256SUMS`. Extract only the selected ZIP locally.
 
 ## New installation
 
@@ -26,6 +27,17 @@ Download both ZIPs and the checksum list to the same folder and run `shasum -a 2
 3. Replace only `calendar.php`, `datenschutz.php`, `impressum.php`, `sitemap.php` and finally `index.php`. Keep `lib/config.php`, the old engine, languages, cache, legal files and .htaccess in place. Review your privacy text for sharing, map use and the counter. Manually add `Disallow: /lh-calendar.php` to your robots rules. The preserved LH_VERSION may still identify 1.2.0 in ICS metadata.
 4. Check a sample subscription before and after the switch. If needed, restore the previous homepage, legal entry points and sitemap from backup. Keep both feed paths, the compatibility fix and supporting files available for anyone who already subscribed. Never restore an old cache over new activity.
 
+## Upgrade from v2.0.0
+
+Back up the site and test the v2.0.0 upgrade ZIP on a copy. Install the new assets, libraries and schema file first, then the PHP entry points and `lib/lh-next/index.php` last. Preserve the domain, URL paths, configuration, legal texts and cache. Keep a writable cache directory for place searches. Existing subscriptions need no migration.
+
+## Optional services
+
+Both features default to off. Set `LH_BASE_URL` to your HTTPS origin and review your privacy notice, access logs, retention and backups before enabling either service. Never commit private configuration or subscription links.
+
+- **Editable subscriptions** require PDO MySQL and a local MySQL database. Import `lib/lh-next/subscriptions.sql` once in an empty database. Set `LH_SUBSCRIPTIONS_CONFIG` to the absolute path of a private PHP file outside the web root returning an array with keys `database`, `user` and `password`. Grant the application SELECT, INSERT, UPDATE and DELETE on `lh_subscriptions`. Keep the database when upgrading. If users enable editing through event notes, their calendar provider receives that link too.
+- **Page views** require PHP cURL. Set `LH_ANALYTICS_ENDPOINT` to your own HTTPS Rybbit tracking endpoint ending in `/api/track` and `LH_ANALYTICS_SITE_ID` to its site ID. Verify a test view at `/gesamt`. Check the objection button on the privacy page. Previous local objections are transferred to a one-year opt-out cookie after the page loads. The server cannot see the old preference on the first request.
+
 ## Verification
 
 - Open the planner and search for a test city. Check language selection, a seven-day preview, privacy and legal pages, sitemap.xml and robots.txt.
@@ -35,13 +47,24 @@ Download both ZIPs and the checksum list to the same folder and run `shasum -a 2
 
 ## Deutsch
 
-Für bestehende Abos auf lighthours.app ist kein Upload nötig. Die Pakete sind für eigene Server gedacht. Beide ZIPs und SHA256SUMS in denselben Ordner laden, mit `shasum -a 256 -c SHA256SUMS` prüfen und nur das passende ZIP lokal entpacken.
+Für bestehende Abos auf lighthours.app ist kein Upload nötig. Die Pakete sind für eigene Server gedacht. In einem vollständigen, unveränderten Git-Klon mit Tags `python3 scripts/package.py` ausführen. Die drei ZIPs in `dist/` mit `shasum -a 256 -c SHA256SUMS` prüfen und nur das passende ZIP lokal entpacken.
 
 ### Neuinstallation
 
 1. Das Installations-ZIP nur für ein leeres Webverzeichnis verwenden. Aktuell gepflegtes PHP ab 8.1, mbstring, cURL oder HTTPS-Streams, HTTPS-Domain und Apache mit .htaccess, mod_rewrite und PATH_INFO oder gleichwertiger Konfiguration bereitstellen. Direkte Zugriffe auf lib, legal, lang und cache sperren.
 2. `lib/config.example.php` nach `lib/config.php` kopieren. Eigene HTTPS-Adresse ohne abschließenden Schrägstrich in `LH_BASE_URL` und echte Kontaktangaben in `LH_USER_AGENT` eintragen. Schreibbaren Cache anlegen, möglichst außerhalb des Webverzeichnisses. Mit Shell-Zugriff hilft `php check.php`.
 3. Alle vier Vorlagen in `legal/` anpassen. Protokolle, Kartendienst, Ortssuche, optionale Statistik und Anbieterbedingungen prüfen. Bei eigener Marke auch die Vorschaubilder ändern. Vorbereitete Dateien inklusive versteckter .htaccess-Dateien hochladen.
+
+### Upgrade von v2.0.0
+
+Website sichern und das Paket `upgrade-from-2.0.0` zuerst auf einer Kopie testen. Assets und Bibliotheken einschließlich SQL-Datei zuerst übertragen, danach die PHP-Einstiegsdateien und zuletzt `lib/lh-next/index.php`. Domain, Pfade, Konfiguration, Rechtstexte und Cache beibehalten. Die Ortssuche benötigt ein beschreibbares Cache-Verzeichnis.
+
+### Optionale Funktionen
+
+Beide Funktionen sind anfangs ausgeschaltet. Vor dem Aktivieren `LH_BASE_URL` auf die eigene HTTPS-Adresse setzen und Datenschutzhinweise, Protokolle, Speicherfristen und Sicherungen prüfen.
+
+- **Bearbeitbare Abos** benötigen PDO MySQL. `lib/lh-next/subscriptions.sql` einmal in eine leere lokale MySQL-Datenbank importieren. `LH_SUBSCRIPTIONS_CONFIG` enthält den absoluten Pfad zu einer privaten PHP-Datei außerhalb des Webverzeichnisses. Sie gibt ein Array mit `database`, `user` und `password` zurück. Die Zugangsdaten vertraulich behandeln. Wer den Bearbeitungslink in Terminnotizen einfügt, teilt ihn mit dem Kalenderanbieter.
+- **Aufrufzählung** benötigt PHP cURL. Eigenen HTTPS-Endpunkt `LH_ANALYTICS_ENDPOINT` mit der Endung `/api/track` und die zugehörige `LH_ANALYTICS_SITE_ID` setzen. Testaufruf unter `/gesamt` sowie den Widerspruch auf der Datenschutzseite prüfen. Einen alten lokalen Widerspruch übernimmt der Browser nach dem Laden in ein Sperr-Cookie für ein Jahr. Beim ersten Abruf kann der Server die alte Einstellung noch nicht erkennen.
 
 ### Upgrade von v1.2.0
 

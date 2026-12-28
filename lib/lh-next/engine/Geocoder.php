@@ -44,11 +44,53 @@ final class Geocoder
         }
 
         $cacheKey = 'geo_' . sha1($query . '|' . $lang . '|' . $limit . '|' . $preferCountry);
-        $cached   = Cache::get($cacheKey);
+        $cached = Cache::get($cacheKey);
         if ($cached !== null) {
             return $cached;
         }
 
+        // A single shared slot covers simultaneous uncached searches across PHP workers.
+        // Fail closed when there is no shared, writable cache. Presets still work.
+        $slot = LH_CACHE_DIR !== '' ? @fopen(LH_CACHE_DIR.'/lh-place.lock', 'c+') : false;
+        if (!$slot || !flock($slot, LOCK_EX | LOCK_NB)) {
+            if ($slot) fclose($slot);
+            throw new \RuntimeException('Bitte versuche die Ortssuche gleich noch einmal.', 429);
+        }
+        try {
+            $cached = Cache::get($cacheKey);
+            if ($cached !== null) return $cached;
+            [$last, $sweep] = array_pad(explode(' ', trim((string)stream_get_contents($slot))), 2, '0');
+            $now = microtime(true);
+            if ($now - (int)$sweep >= 86400) {
+                self::pruneExpiredSearches();
+                $sweep = time();
+            }
+            $wait = (float)$last + 1.05 - $now;
+            if ($wait > 1.1) throw new \RuntimeException('Ortssuche vorübergehend pausiert.', 429);
+            if ($wait > 0) usleep((int)ceil($wait * 1000000));
+            $state = sprintf('%.6F %d', microtime(true), (int)$sweep);
+            rewind($slot);
+            if (!ftruncate($slot, 0) || fwrite($slot, $state) !== strlen($state) || !fflush($slot)) {
+                throw new \RuntimeException('Ortssuche vorübergehend pausiert.', 429);
+            }
+            return self::lookup($query, $lang, $limit, $preferCountry, $cacheKey);
+        } finally {
+            fclose($slot);
+        }
+    }
+
+    private static function pruneExpiredSearches(): void
+    {
+        $cutoff = time() - LH_CACHE_TTL;
+        foreach (glob(LH_CACHE_DIR.'/v*_geo_*.json') ?: [] as $file) {
+            if (preg_match('/^v[0-9]+_geo_[a-f0-9]{40}\.json$/D', basename($file))
+                && !is_link($file) && is_file($file) && ($modified = @filemtime($file)) !== false
+                && $modified < $cutoff) @unlink($file);
+        }
+    }
+
+    private static function lookup(string $query, string $lang, int $limit, string $preferCountry, string $cacheKey): array
+    {
         $url = LH_NOMINATIM_URL . '/search?' . http_build_query([
             'q'              => $query,
             'format'         => 'jsonv2',
@@ -183,8 +225,7 @@ final class Geocoder
                 CURLOPT_CONNECTTIMEOUT => 6,
                 CURLOPT_USERAGENT      => LH_USER_AGENT,
                 CURLOPT_HTTPHEADER     => ['Accept: application/json'],
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_MAXREDIRS      => 3,
+                CURLOPT_FOLLOWLOCATION => false,
             ]);
             $body   = curl_exec($ch);
             $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
@@ -198,7 +239,7 @@ final class Geocoder
                     self::ERROR_NOT_CONFIGURED
                 );
             }
-            if ($body === false || $status >= 400) {
+            if ($body === false || $status >= 300) {
                 throw new \RuntimeException('Ortssuche nicht erreichbar: ' . ($error ?: "HTTP {$status}"));
             }
 
@@ -214,6 +255,7 @@ final class Geocoder
         $context = stream_context_create([
             'http' => [
                 'method'  => 'GET',
+                'follow_location' => 0,
                 'header'  => "User-Agent: " . LH_USER_AGENT . "\r\nAccept: application/json\r\n",
                 'timeout' => 12,
             ],

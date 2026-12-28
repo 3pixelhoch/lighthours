@@ -12,6 +12,8 @@ Wann musst du los, um das letzte warme Licht zu erwischen? Wähle einmal deinen 
 2. **Licht auswählen.** Vergleiche Morgen und Abend für sieben Tage. Wähle Wochentage und Erinnerungen aus. Für die Goldene Stunde kannst du zusätzlich Zeit für den Aufbau einplanen.
 3. **Abonnieren.** Wenn der Zeitraum mitwandert, erhältst du bei jeder Aktualisierung neue Termine. Eine einmalig importierte ICS-Datei bleibt eine Momentaufnahme.
 
+**Ort oder Erinnerung später ändern?** Wähle beim Erstellen ein bearbeitbares Abo. Bewahre den privaten Bearbeitungslink sicher auf. Dein Kalender übernimmt die Änderungen beim nächsten Abruf. Bestehende klassische Abos funktionieren unverändert.
+
 [Bremen ausprobieren](https://lighthours.app/?lang=de&lat=53.0793&lon=8.8017&name=Bremen&tz=Europe%2FBerlin#planner) · [Apple Kalender](https://lighthours.app/guide.php?topic=apple-calendar&lang=de) · [Google Kalender](https://lighthours.app/guide.php?topic=google-calendar&lang=de) · [Outlook](https://lighthours.app/guide.php?topic=outlook&lang=de)
 
 ![Planer im Dunkelmodus mit den Lichtzeiten morgens und abends für Bremen](docs/images/planner-de.jpg)
@@ -34,14 +36,15 @@ PHP berechnet den Sonnenstand lokal. Die [Goldene Stunde](https://lighthours.app
 
 ## Selbst betreiben
 
-PHP ab 8.1 mit mbstring genügt. Du brauchst keine Datenbank. Starte die lokale Vorschau im frisch geklonten Projekt.
+Für den Planer und klassische Abos genügt PHP ab 8.1 mit mbstring. Bearbeitbare Abos benötigen zusätzlich MySQL und PDO. Starte die lokale Vorschau im frisch geklonten Projekt.
 
 ```sh
 cp -n lib/config.example.php lib/config.php
+mkdir -p cache
 php -S 127.0.0.1:8080
 ```
 
-Öffne den [lokalen Planer](http://127.0.0.1:8080/?lang=de#planner). Die Ortssuche benötigt deine Kontaktdaten in `LH_USER_AGENT`. Für deinen Server gilt die [Anleitung für Installation und Upgrade](UPLOAD.md#deutsch). **Bei v1.2.0 das separate Upgrade-ZIP verwenden.** Konfiguration, Cache und Abo-Adressen bleiben erhalten.
+Öffne den [lokalen Planer](http://127.0.0.1:8080/?lang=de#planner). Die Ortssuche benötigt deine Kontaktdaten in `LH_USER_AGENT`. Für deinen Server gilt die [Anleitung für Installation und Upgrade](UPLOAD.md#deutsch). **Für v1.2.0 und v2.0.0 gibt es jeweils ein eigenes Upgrade-Paket.** Konfiguration, Cache und Abo-Adressen bleiben erhalten.
 
 [API](docs/API.md) · [Aufbau](DESIGN.md) · [Änderungen](CHANGELOG.de.md) · [Tests und Übersetzungen](CONTRIBUTING.md)
 

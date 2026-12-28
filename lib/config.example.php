@@ -10,7 +10,7 @@
 declare(strict_types=1);
 
 /** Fassung der Anwendung. Erscheint in der Kennung des Kalenders. */
-const LH_VERSION = '2.0.0';
+const LH_VERSION = '2.1.0';
 
 /** Kontaktadresse für die Ortssuche (Pflicht laut Nominatim-Nutzungsbedingungen) */
 const LH_USER_AGENT = 'lighthours/' . LH_VERSION . ' (+https://example.org; kontakt@example.org)';
@@ -48,7 +48,7 @@ const LH_MAX_MONTHS = 60;
 
 /**
  * Verzeichnis für den Zwischenspeicher der Ortssuche.
- * Leer lassen = Zwischenspeicher aus. Entlastet Nominatim spürbar.
+ * Für die Ortssuche muss dieses Verzeichnis beschreibbar sein.
  */
 const LH_CACHE_DIR = __DIR__ . '/../cache';
 
@@ -119,3 +119,10 @@ const LH_STATS_PUBLIC = false;
  * Zeile erst, wenn sie beeindruckt.
  */
 const LH_STATS_MIN_DISPLAY = 1;
+
+/** Optionale bearbeitbare Abos. Absoluter Pfad zur privaten PHP-Datei außerhalb des Webroots. */
+const LH_SUBSCRIPTIONS_CONFIG = '';
+
+/** Optionale serverseitige Aufrufzählung mit eigenem HTTPS-Endpunkt und eigener Website-ID. */
+const LH_ANALYTICS_ENDPOINT = '';
+const LH_ANALYTICS_SITE_ID = '';

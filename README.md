@@ -12,6 +12,8 @@ When should you leave for a sunset shoot? Choose your location once and subscrib
 2. **Choose the light.** Compare morning and evening across seven days. Pick weekdays, set a reminder and allow extra time to set up for golden hour.
 3. **Subscribe.** Keep the rolling window on to get future dates when your calendar refreshes. An imported ICS file is a snapshot.
 
+**Want to change the location or reminder later?** Choose an editable subscription when creating your calendar. Keep the private edit link safe. Your calendar picks up changes on its next refresh. Existing classic subscriptions continue to work unchanged.
+
 [Try Bremen](https://lighthours.app/?lang=en&lat=53.0793&lon=8.8017&name=Bremen&tz=Europe%2FBerlin#planner) · [Apple Calendar](https://lighthours.app/guide.php?topic=apple-calendar&lang=en) · [Google Calendar](https://lighthours.app/guide.php?topic=google-calendar&lang=en) · [Outlook](https://lighthours.app/guide.php?topic=outlook&lang=en)
 
 ![Dark planner showing the morning and evening windows for Bremen in local time](docs/images/planner-en.jpg)
@@ -34,14 +36,15 @@ The PHP engine calculates solar elevation locally. [Golden hour](https://lightho
 
 ## Run it yourself
 
-PHP 8.1+ with mbstring, no database or build step. From a fresh clone, run locally with a sample location.
+The planner and classic subscriptions run on PHP 8.1+ with mbstring. Editable subscriptions also require MySQL and PDO. From a fresh clone, run locally with a sample location.
 
 ```sh
 cp -n lib/config.example.php lib/config.php
+mkdir -p cache
 php -S 127.0.0.1:8080
 ```
 
-Open [the local planner](http://127.0.0.1:8080/?lang=en#planner). Place search needs your own contact in `LH_USER_AGENT`. For public hosting use the [installation and upgrade guide](UPLOAD.md). **Upgrading v1.2.0?** Use the dedicated upgrade ZIP and keep your configuration, cache and subscription URLs.
+Open [the local planner](http://127.0.0.1:8080/?lang=en#planner). Place search needs your own contact in `LH_USER_AGENT`. For public hosting use the [installation and upgrade guide](UPLOAD.md). **Upgrading v1.2.0 or v2.0.0?** Use the dedicated upgrade ZIP and keep your configuration, cache and subscription URLs.
 
 [API](docs/API.md) · [Architecture](DESIGN.md) · [Changes](CHANGELOG.md) · [Tests and translations](CONTRIBUTING.md)
 

@@ -2,6 +2,50 @@
 declare(strict_types=1);
 namespace LightHoursSite;
 
+const STYLE_VERSION = '18';
+
+function canonicalHost(): string
+{
+    if (!defined('LH_BASE_URL') || !LH_BASE_URL) return '';
+    return strtolower((string) parse_url(LH_BASE_URL, PHP_URL_HOST));
+}
+
+/** Only redirect recognized public content routes. Never rewrite a calendar address. */
+function canonicalContent(string $path, string $language, bool $preview): void
+{
+    if ($preview || !in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET','HEAD'], true)) return;
+    $host = strtolower($_SERVER['HTTP_HOST'] ?? '');
+    $canonical = canonicalHost();
+    if ($canonical === '' || !in_array($host, [$canonical, 'www.'.$canonical], true)) return;
+    $requestPath = explode('?', $_SERVER['REQUEST_URI'] ?? '', 2)[0];
+    $explicit = ($_GET['lang'] ?? null) === $language;
+    if ($host === $canonical && $requestPath === '/'.$path && $explicit) return;
+    $query = $_GET;
+    $query['lang'] = $language;
+    header('Vary: Accept-Language', false);
+    header('Cache-Control: private, no-store');
+    header('Location: '.rtrim(LH_BASE_URL, '/').'/'.$path.'?'.http_build_query($query, '', '&', PHP_QUERY_RFC3986),
+        true, $explicit ? 301 : 302);
+    exit;
+}
+
+/** Normalize only public homepage aliases; feeds and other routes never pass here. */
+function homepageRedirect(string $host, string $path, array $query, string $language): ?array
+{
+    $host = strtolower($host);
+    $canonical = canonicalHost();
+    if ($canonical === '' || !in_array($host, [$canonical, 'www.'.$canonical], true)
+        || !in_array($path, ['/', '/index.php'], true)) return null;
+    $explicit = isset($query['lang']) && is_string($query['lang']) && $query['lang'] === $language;
+    if ($host === $canonical && $path === '/' && $explicit) return null;
+    $query['lang'] = $language;
+    return [
+        'url' => rtrim(LH_BASE_URL, '/') . '/?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986),
+        // Language negotiation must not be cached as a permanent destination.
+        'status' => $explicit ? 301 : 302,
+    ];
+}
+
 /** UI only: explicit selection, weighted browser preferences, then English. */
 function chooseUiLanguage(?string $requested, string $acceptLanguage, array $available): string
 {

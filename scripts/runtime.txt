@@ -4,8 +4,10 @@ NOTICE.md
 api/deviation.php
 api/geocode.php
 api/lh-deviation.php
+api/lh-feed.php
 api/lh-geocode.php
 api/lh-planning.php
+api/lh-subscriptions.php
 api/send.php
 api/times.php
 assets/lh-next/InstrumentSerif-OFL.txt
@@ -24,8 +26,10 @@ assets/lh-next/landscape-800.avif
 assets/lh-next/landscape-800.webp
 assets/lh-next/mark.svg
 assets/lh-next/noto-sans-jp-ui-v3.woff2
+assets/lh-next/noto-sans-jp-ui-v4.woff2
 assets/lh-next/outfit-var-europe.woff2
 assets/lh-next/planner-core.js
+assets/lh-next/privacy.js
 assets/lh-next/share.js
 assets/lh-next/social-de.jpg
 assets/lh-next/social-en.jpg
@@ -37,6 +41,7 @@ assets/lh-next/social-nl.jpg
 assets/lh-next/social-pl.jpg
 assets/lh-next/social-pt.jpg
 assets/lh-next/style.css
+assets/lh-next/subscriptions.js
 assets/lh-next/theme-init.js
 assets/lh-next/vendor/MapLibre-LICENSE.txt
 assets/lh-next/vendor/maplibre-gl.css
@@ -75,7 +80,9 @@ lib/Timezone.php
 lib/bootstrap.php
 lib/config.example.php
 lib/lh-next/CalendarActivity.php
+lib/lh-next/Pageview.php
 lib/lh-next/SitemapBuilder.php
+lib/lh-next/Subscriptions.php
 lib/lh-next/UiLanguage.php
 lib/lh-next/engine/Cache.php
 lib/lh-next/engine/Geocoder.php
@@ -103,6 +110,7 @@ lib/lh-next/lang/pt.php
 lib/lh-next/legal/page.php
 lib/lh-next/site.php
 lib/lh-next/sitemap.php
+lib/lh-next/subscriptions.sql
 lib/lh-next/ui-catalog.json
 robots.php
 sitemap.php

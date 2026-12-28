@@ -109,7 +109,9 @@ $file = 'lighthours' . ($slug !== '' ? '-' . $slug : '') . '.ics';
 header('Content-Type: text/calendar; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $file . '"');
 header('Content-Length: ' . strlen($ics));
-header('Cache-Control: public, max-age=43200'); // 12 Stunden
+header('Cache-Control: private, no-store');
+header('X-Robots-Tag: noindex, nofollow, noarchive');
+header('Referrer-Policy: no-referrer');
 header('Access-Control-Allow-Origin: *');
 
 echo $ics;

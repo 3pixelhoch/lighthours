@@ -70,9 +70,23 @@ function placeNavigation() {
 }
 placeNavigation();
 mobile.addEventListener('change', placeNavigation);
-toggle.addEventListener('click', () => {
+toggle.addEventListener('click', (event) => {
   languageMenu.open = false;
-  setMenu(!header.classList.contains('menu-open'));
+  const opening = !header.classList.contains('menu-open');
+  setMenu(opening);
+  if (opening && event.detail === 0) navigation.querySelector('.mobile-planner').focus();
+});
+// WebKit can skip anchors when full keyboard access is disabled.
+navigation.addEventListener('keydown', (event) => {
+  if (!mobile.matches || event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+  const items = [...navigation.querySelectorAll('a[href],button:enabled')].filter(el => el.getClientRects().length);
+  const i = items.indexOf(document.activeElement);
+  if (i < 0) return;
+  const next = event.shiftKey ? (i === 0 ? toggle : items[i - 1]) : items[i + 1];
+  if (next) {
+    event.preventDefault();
+    next.focus();
+  }
 });
 navigation.addEventListener('click', (event) => {
   const link = event.target.closest('a');
@@ -120,7 +134,39 @@ function settings() {
     prep: $('#prep').value,
   };
 }
-function disableDownloads() {
+let subscription = null;
+// During deployment a cached planner can still use the inline calendar controls.
+const calendarDialog = $('#calendar-dialog');
+const openCalendar = $('#open-calendar');
+openCalendar?.addEventListener('click', () => {
+  const title = subscription?.active() ? 'Abo verwalten' : 'Kalender abonnieren';
+  $('#calendar-title').textContent = t(title);
+  $('#calendar-summary').textContent = [
+    locationChoice.name, ...[...document.querySelectorAll('.phase-options input:checked')].map(
+      field => field.parentElement.textContent.trim()
+    ),
+  ].join(' · ');
+  for (const id of ['copy-status', 'edit-copy-status', 'create-status', 'remember-status']) {
+    if ($('#' + id)) $('#' + id).textContent = '';
+  }
+  $('#feed-url').hidden = true;
+  if ($('#edit-url')) $('#edit-url').hidden = true;
+  $('.subscription-help').open = false;
+  calendarDialog.showModal();
+  calendarDialog.scrollTop = 0;
+});
+calendarDialog?.addEventListener('click', event => {
+  if (event.target !== calendarDialog) return;
+  const r = calendarDialog.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)
+    calendarDialog.close();
+});
+calendarDialog?.addEventListener('close', () => {
+  if (!openCalendar.hidden && !openCalendar.disabled) openCalendar.focus({preventScroll:true});
+});
+function disableDownloads(hasError = false) {
+  if (openCalendar) openCalendar.disabled = true;
+  subscription?.suspend(hasError);
   const share = $('#share-times');
   if (share) share.disabled = true;
   for (const selector of ['#download', '#apple-subscribe', '#google-subscribe', '#outlook-subscribe']) {
@@ -136,11 +182,13 @@ function enableLink(selector, url) {
   $(selector).removeAttribute('aria-disabled');
 }
 function updateLinks(params) {
-  const links = Core.subscriptionLinks(new URL('./', location.href).href, params, locationChoice.name, {
+  if (openCalendar) openCalendar.disabled = false;
+  const original = Core.subscriptionLinks(new URL('./', location.href).href, params, locationChoice.name, {
     endpoint: runtime.calendarEndpoint,
     tokenMode: runtime.tokenMode,
   });
-  enableLink('#download', links.feed);
+  const links = subscription?.links(params) || original;
+  enableLink('#download', original.feed);
   $('#feed-url').value = links.feed;
   $('#copy-feed').disabled = false;
   const share = $('#share-times');
@@ -165,6 +213,7 @@ $('#copy-feed').addEventListener('click', async () => {
     await navigator.clipboard.writeText($('#feed-url').value);
     $('#copy-status').textContent = t('Kalenderadresse kopiert.');
   } catch {
+    $('#feed-url').hidden = false;
     $('#feed-url').focus();
     $('#feed-url').select();
     $('#copy-status').textContent = t('Bitte die markierte Adresse mit Kopieren übernehmen.');
@@ -468,15 +517,17 @@ async function updateTimes() {
   clearTimeout(timesTimer);
   const request = ++timesRequest;
   syncOptions();
+  if ($('#setup-error')) $('#setup-error').textContent = '';
   const config = settings();
   let params;
   try {
     params = Core.buildFeedParams(config);
     if (!Core.validDate(dateInput.value)) throw new Error(t('Bitte ein gültiges Vorschau-Datum wählen.'));
   } catch (error) {
-    disableDownloads();
+    disableDownloads(true);
     clearForecast();
     setBusy(false);
+    if ($('#setup-error')) $('#setup-error').textContent = t(error.message);
     $('#times-status').textContent = t(error.message);
     $('#week-preview').replaceChildren(make('p', t(error.message)));
     return;
@@ -510,10 +561,12 @@ async function updateTimes() {
   } catch (error) {
     if (request !== timesRequest) return;
     forecast = null;
+    disableDownloads(true);
     clearForecast();
     $('#times-status').textContent = t(
       'Die Lichtvorschau ist gerade nicht erreichbar. Bitte erneut versuchen.',
     );
+    if ($('#setup-error')) $('#setup-error').textContent = $('#times-status').textContent;
     $('#week-preview').replaceChildren(
       make('p', t('Die Wochenvorschau konnte nicht geladen werden. Bitte erneut versuchen.')),
     );
@@ -537,7 +590,7 @@ function chooseLocation(place, fromMap = false) {
     lon: Number(place.lon),
     timezone: place.timezone || $('#timezone').value,
   };
-  for (const link of document.querySelectorAll('.language-switch a')) {
+  if (!subscription?.active()) for (const link of document.querySelectorAll('.language-switch a')) {
     const url = new URL(link.href);
     for (const [key, value] of Object.entries({
       lat: locationChoice.lat,
@@ -788,14 +841,33 @@ function loadMapLibrary() {
   });
   return mapLibraryPromise;
 }
+$('.options').addEventListener('toggle', () => {
+  if ($('.options').open && $('.optional-location').open && map) map.resize();
+});
 $('.optional-location').addEventListener('toggle', () => {
   if (!$('.optional-location').open) return;
   if (radiusKey !== currentRadiusKey()) updateRadius();
   if (map)
     requestAnimationFrame(() => {
+      if (!map) return;
       map.resize();
       drawCircle(true);
     });
+});
+function unloadMap() {
+  const previous = map;
+  map = marker = null;
+  mapLoaded = false;
+  previous?.remove();
+  $('#map').hidden = true;
+  $('#map-instructions').hidden = true;
+  $('#map-placeholder').hidden = false;
+  if ($('#unload-map')) $('#unload-map').hidden = true;
+  $('#map-status').textContent = '';
+}
+$('#unload-map')?.addEventListener('click', () => {
+  unloadMap();
+  $('#load-map').focus();
 });
 $('#load-map').addEventListener('click', async () => {
   if (map) return;
@@ -858,25 +930,26 @@ $('#load-map').addEventListener('click', async () => {
     };
     marker.on('dragend', () => move(marker.getLngLat()));
     map.on('click', (event) => move(event.lngLat));
+    const currentMap = map;
     map.on('load', () => {
+      if (map !== currentMap) return;
       mapLoaded = true;
       drawCircle(true);
       $('#map-status').textContent = t('Karte geladen. Der Kreis zeigt deinen ausgewählten Umkreis.');
     });
     map.on('error', () => {
+      if (map !== currentMap) return;
       $('#map-status').textContent = t(
         'Ein Teil der Karte konnte nicht geladen werden. Ortssuche und Koordinateneingabe bleiben nutzbar.',
       );
     });
     $('#map-placeholder').hidden = true;
     $('#map-instructions').hidden = false;
+    if ($('#unload-map')) $('#unload-map').hidden = false;
+    $('#unload-map')?.focus({preventScroll:true});
   } catch {
-    $('#map-status').textContent = t(
-      'Die Karte konnte nicht gestartet werden. Nutze Ortssuche oder Koordinaten.',
-    );
-    $('#map').hidden = true;
-    map?.remove();
-    map = null;
+    unloadMap();
+    $('#map-status').textContent = t('Die Karte konnte nicht gestartet werden. Nutze Ortssuche oder Koordinaten.');
   }
 });
 // A shared spot is opt-in. The fragment is read locally and never contains a feed URL.
@@ -917,5 +990,11 @@ function openSharedSpot() {
   requestAnimationFrame(() => $('#light-preview').scrollIntoView());
   return true;
 }
-window.addEventListener('hashchange', openSharedSpot);
-if (!openSharedSpot()) chooseLocation(locationChoice);
+if (runtime.endpoints.manage) subscription = installSubscriptions();
+window.addEventListener('hashchange', () => {
+  if (/^#(edit|note)=/.test(location.hash) || (subscription?.active() && location.hash.startsWith('#spot='))) {
+    location.reload();
+  } else openSharedSpot();
+});
+if (/^#(edit|note)=/.test(location.hash) && subscription) subscription.open();
+else if (!openSharedSpot()) chooseLocation(locationChoice);

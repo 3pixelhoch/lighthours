@@ -5,6 +5,13 @@
 Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Nummerierung [Semantic Versioning](https://semver.org/lang/de/).
 
+## 2.1.0 · Update 13
+
+- Bearbeitbare Abos mit getrennten Kalender- und Bearbeitungslinks, optionalem Link in den Terminnotizen und „Meine Abos“ ergänzt.
+- Zeitachsen auf schmalen Displays und Koordinatenfelder bei großer Schrift verbessert. Die Ortssuche begrenzt parallele Anfragen und kennzeichnet die Datenquelle.
+- Sprachadressen, Sitemap und Cache-Regeln überarbeitet. Optionale serverseitige Aufrufzählung berücksichtigt DNT, GPC und einen Widerspruch per Sperr-Cookie.
+- Getrennte Upgrade-Pakete für v1.2.0 und v2.0.0. Beide erhalten die bisherige Konfiguration und die Kalenderadressen.
+
 ## [2.0.0](https://github.com/3pixelhoch/lighthours/compare/v1.2.0...v2.0.0) – 13. Dezember 2026
 
 - Wochenplanung mit Zeitstrahlen für morgens und abends, optionaler Karte und bis zu 150 km Umkreis.

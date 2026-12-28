@@ -35,3 +35,18 @@ foreach ([[null, 'zh', 'en'], [null, 'de;q=0.1,ja-JP', 'ja'], ['de','ja','de']] 
     if (chooseUiLanguage($url, $browser, $langs) !== $want) throw new RuntimeException('Language mismatch');
 }
 echo "Activity window and language selection passed.\n";
+
+define('LH_BASE_URL', 'https://planner.example');
+foreach ([
+    ['www.planner.example', '/index.php', ['lang'=>'ja'], ['url'=>'https://planner.example/?lang=ja','status'=>301]],
+    ['planner.example','/', ['lat'=>'53'], ['url'=>'https://planner.example/?lat=53&lang=ja','status'=>302]],
+    ['planner.example','/', ['lang'=>'ja'], null],
+    ['other.example','/', [], null],
+    ['planner.example','/lh-calendar.php', [], null],
+    ['planner.example','/api/lh-feed.php', [], null],
+] as [$host,$path,$query,$expected]) {
+    if (\LightHoursSite\homepageRedirect($host, $path, $query, 'ja') !== $expected) {
+        throw new RuntimeException('Unexpected redirect for '.$host.$path);
+    }
+}
+echo "Canonical host, language redirects and feed exclusions passed.\n";

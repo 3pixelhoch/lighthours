@@ -12,11 +12,14 @@ require_once __DIR__ . '/../lib/lh-next/engine/bootstrap.php';
 
 use LightHours\Geocoder;
 
-$q    = trim((string) ($_GET['q'] ?? ''));
-$lang = (string) ($_GET['lang'] ?? LH_DEFAULT_LANG);
+header('Cache-Control: private, no-store');
+header('X-Robots-Tag: noindex, nofollow');
+$q    = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$lang = is_string($_GET['lang'] ?? null) && preg_match('/^[a-z]{2}$/D', $_GET['lang'])
+    ? $_GET['lang'] : LH_DEFAULT_LANG;
 
 // Land für die Gewichtung: ausdrücklich übergeben oder aus dem Browser abgeleitet
-$country = (string) ($_GET['country'] ?? '');
+$country = is_string($_GET['country'] ?? null) ? $_GET['country'] : '';
 if (!preg_match('/^[A-Za-z]{2}$/', $country)) {
     $country = LightHours\preferred_country();
 }
@@ -30,9 +33,13 @@ try {
 } catch (\RuntimeException $e) {
     // Fehlende Einrichtung ist kein vorübergehender Ausfall – eigener Status,
     // damit die Oberfläche den Unterschied zeigen kann.
+    if ($e->getCode() === 429) {
+        header('Retry-After: 2');
+        LightHours\json_error('Bitte versuche die Ortssuche gleich noch einmal.', 429);
+    }
     $setup = $e->getCode() === Geocoder::ERROR_NOT_CONFIGURED;
     LightHours\json_response(
-        ['error' => $e->getMessage(), 'setup' => $setup],
+        ['error' => 'Die Ortssuche ist gerade nicht verfügbar.', 'setup' => $setup],
         $setup ? 503 : 502
     );
 }

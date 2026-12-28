@@ -1,4 +1,4 @@
-"""Build both web-root bundles from allowlisted Git blobs, never a live site."""
+"""Build web-root bundles from allowlisted Git blobs, never a live site."""
 from hashlib import sha256
 from pathlib import Path
 from subprocess import check_output
@@ -22,13 +22,17 @@ def build(dest):
         # Read the index, so local runtime files and unstaged edits stay out.
         files[path] = check_output(['git', 'show', ':' + path], cwd=ROOT)
     delta = [p for p in names if p.startswith(PREFIX) or p in NEW] + SWITCH
+    changed = set(check_output(['git', 'diff', '--cached', '--name-only', 'v2.0.0', '--'],
+                               cwd=ROOT, text=True).splitlines())
+    update = [p for p in delta if p in changed and p not in SWITCH]
     sums = []
     packages = []
-    for kind, selected in [('install', names), ('upgrade-from-1.2.0', delta)]:
-        out = dest / ('lighthours-2.0.0-' + kind + '.zip')
+    for kind, selected in [('install', names), ('upgrade-from-1.2.0', delta),
+                           ('upgrade-from-2.0.0', update)]:
+        out = dest / ('lighthours-2.1.0-' + kind + '.zip')
         with ZipFile(out, 'w') as archive:
             for path in selected:
-                entry = ZipInfo(path, (2026, 12, 13, 0, 0, 0))
+                entry = ZipInfo(path, (2026, 12, 28, 0, 0, 0))
                 entry.external_attr = 0o100644 << 16
                 archive.writestr(entry, files[path], compress_type=ZIP_DEFLATED)
         sums.append(sha256(out.read_bytes()).hexdigest() + '  ' + out.name)

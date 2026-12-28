@@ -17,6 +17,7 @@ jobs:
         run: |
           php -v
           php -r 'exit(extension_loaded("mbstring") ? 0 : 1);'
+          php -r 'exit(extension_loaded("pdo_sqlite") && extension_loaded("curl") ? 0 : 1);'
           git ls-files -z '*.php' | xargs -0 -n1 php -l
           cp lib/config.example.php lib/config.php
       - name: Solar calculations and planner
@@ -24,5 +25,11 @@ jobs:
           php tests/run.php
           php tests/activity.php
           node tests/planner-core.test.cjs
+      - name: Privacy controls, search limits and editable subscriptions
+        run: |
+          for status in 200 302 404 503; do php tests/pageview.test.php "$status"; done
+          node tests/privacy.test.cjs
+          python3 tests/search-limits.test.py
+          python3 tests/subscriptions.test.py
       - name: Install, upgrade and compare feeds
         run: python3 tests/release.py

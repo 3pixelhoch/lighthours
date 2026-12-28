@@ -18,8 +18,12 @@ The visual system lives in [style.css](assets/lh-next/style.css). Outfit handles
 
 ## Data boundaries
 
-The location and options travel in the subscription URL. Encoded tokens are reversible. The server regenerates events on request, and the calendar client controls refresh timing. Do not log full URLs in diagnostics. Exact spot sharing is optional.
+For classic feeds, the location and options travel in the subscription URL. Encoded tokens are reversible. The server regenerates events on request, and the calendar client controls refresh timing. Do not log full URLs in diagnostics. Exact spot sharing is optional.
 
-With statistics enabled, each UTC day contains shortened hashes of calendar parameters. The homepage reads the last 30 UTC dates without writing. Identical configurations can count as one. A download can count even without a subscription. A removed subscription ages out as requests stop.
+Editable subscriptions are opt-in. The database holds hashed access keys, settings, revision and timestamps, including the last fetch date. The browser can remember management links on request. Anyone with a private edit link can change settings. Treat even the feed as private, especially when an event note contains an edit link.
+
+The optional page counter sends only the configured site ID, event type, configured hostname and fixed path `/gesamt` for eligible planner and guide responses. It skips errors, redirects, detected bots, prefetch, DNT, GPC and opt-outs. Calendar traffic is separate.
+
+With calendar statistics enabled, each UTC day contains shortened hashes of calendar parameters. The homepage reads the last 30 UTC dates without writing. Identical configurations can count as one. A download can count even without a subscription. A removed subscription ages out as requests stop.
 
 See [API](docs/API.md), [hosting](UPLOAD.md) and [contributing](CONTRIBUTING.md).

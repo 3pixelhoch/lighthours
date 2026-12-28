@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/lib/lh-next/site.php';
+require_once __DIR__ . '/lib/lh-next/Pageview.php';
 $guides = require __DIR__ . '/lib/lh-next/guides.php';
 $topic = $_GET['topic'] ?? '';
 if (!is_string($topic) || !isset($guides[$topic])) {
@@ -8,6 +9,7 @@ if (!is_string($topic) || !isset($guides[$topic])) {
     exit('404 · LightHours');
 }
 $lang = $uiLanguage === 'de' ? 'de' : 'en';
+\LightHoursSite\canonicalContent('guide.php', $lang, $uiNoIndex);
 $de = $lang === 'de';
 $article = $guides[$topic][$lang];
 [$short, $title, $intro] = $article;
@@ -50,7 +52,8 @@ header('Content-Security-Policy: default-src \'self\'; connect-src \'none\'; fra
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="<?= $assetBase ?>favicon.svg">
 <script src="<?= $assetBase ?>theme-init.js"></script>
-<link rel="stylesheet" href="<?= $assetBase ?>style.css?v=12">
+<?php if (\LightHoursSite\Pageview::configured()): ?><script defer src="<?= $assetBase ?>privacy.js?v=2"></script><?php endif; ?>
+<link rel="stylesheet" href="<?= $assetBase ?>style.css?v=<?= \LightHoursSite\STYLE_VERSION ?>">
 </head>
 <body>
 <header class="wrap legal-header">
@@ -69,7 +72,10 @@ header('Content-Security-Policy: default-src \'self\'; connect-src \'none\'; fra
 <a class="button" href="<?= $planner ?>"><?= $de ? 'Licht für meinen Ort planen' : 'Plan for my location' ?> →</a>
 </div>
 <aside class="guide-photo">
+<picture>
+<source type="image/avif" srcset="<?= $assetBase ?>landscape-800.avif">
 <img src="<?= $assetBase ?>landscape-800.webp" width="800" height="533" alt="">
+</picture>
 <?php if ($example): ?>
 <div><span>Bremen · <?= $today->format($de ? 'd.m.Y' : 'd M Y') ?></span>
 <strong><?= $caption ?></strong>
@@ -95,3 +101,5 @@ header('Content-Security-Policy: default-src \'self\'; connect-src \'none\'; fra
 <a href="impressum.php?lang=<?= $lang ?>"><?= $de ? 'Impressum' : 'Legal notice' ?></a>
 <a href="https://unsplash.com/photos/1Z2niiBPg5A" rel="noreferrer">v2osk / Unsplash</a>
 </footer></body></html>
+<?php
+if (!$uiNoIndex) \LightHoursSite\Pageview::schedule();

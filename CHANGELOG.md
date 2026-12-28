@@ -5,6 +5,13 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 [Deutsche Fassung](CHANGELOG.de.md)
 
+## 2.1.0 · Update 13
+
+- Added optional editable subscriptions with distinct feed and edit links, an optional link in event notes and locally saved subscriptions.
+- Fixed wrapped times on narrow screens and enlarged text in coordinate fields. Place searches now share a request limit and display attribution.
+- Updated language URLs, sitemap and cache headers. Optional server-side page counts respect DNT, GPC and an opt-out cookie.
+- Added separate upgrades for v1.2.0 and v2.0.0. Both preserve local configuration and existing subscription URLs.
+
 ## [2.0.0](https://github.com/3pixelhoch/lighthours/compare/v1.2.0...v2.0.0) – 2026-12-13
 
 - Plan a week with focused morning and evening timelines, optional map and a radius up to 150 km.

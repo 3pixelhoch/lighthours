@@ -13,7 +13,7 @@ function plannerSitemap(string $base, array $languages, ?int $modified = null, a
         $xml .= '  <url><loc>' . $escape($base . '/?lang=' . $language) . '</loc>';
         if ($modified !== null && $modified > 0) $xml .= '<lastmod>' . gmdate('Y-m-d', $modified) . '</lastmod>';
         foreach ($languages as $other) $xml .= '<xhtml:link rel="alternate" hreflang="' . $escape($other) . '" href="' . $escape($base . '/?lang=' . $other) . '"/>';
-        $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($base . '/') . '"/></url>' . "\n";
+        $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($base . '/?lang=en') . '"/></url>' . "\n";
     }
     foreach ($guides as $topic => $translations) {
         $url = static fn(string $lang): string => $escape($base . '/guide.php?topic=' . $topic . '&lang=' . $lang);
